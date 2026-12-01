@@ -10,7 +10,7 @@ useHead({
   ],
 });
 
-const form = ref({ name: "", email: "", phone: "" });
+const form = ref({ name: "", email: "", phone: "", message: "" });
 const sending = ref(false);
 const submitted = ref(false);
 const errorMessage = ref("");
@@ -35,7 +35,7 @@ const submitRequest = async () => {
 };
 
 const resetForm = () => {
-  form.value = { name: "", email: "", phone: "" };
+  form.value = { name: "", email: "", phone: "", message: "" };
   submitted.value = false;
   errorMessage.value = "";
 };
@@ -171,6 +171,21 @@ const resetForm = () => {
                   autocomplete="tel"
                   placeholder="+254 700 000 000"
                   class="partner-input"
+                />
+              </label>
+              <label class="block">
+                <span class="mb-2 block text-sm font-semibold text-slate-700 dark:text-neutral-300">
+                  Message
+                </span>
+                <textarea
+                  v-model="form.message"
+                  name="message"
+                  required
+                  minlength="10"
+                  maxlength="2000"
+                  rows="5"
+                  placeholder="Tell us about your events or how you would like to partner..."
+                  class="partner-input resize-y"
                 />
               </label>
               <p

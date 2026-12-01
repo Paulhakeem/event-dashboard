@@ -1,12 +1,11 @@
 import nodemailer from "nodemailer";
 
-const PARTNERSHIP_INBOX = "support@happitwineventsltd.co.ke";
-
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   const email = typeof body?.email === "string" ? body.email.trim() : "";
   const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
+  const message = typeof body?.message === "string" ? body.message.trim() : "";
 
   if (name.length < 2 || name.length > 120) {
     throw createError({
@@ -33,6 +32,13 @@ export default defineEventHandler(async (event) => {
     throw createError({
       statusCode: 400,
       statusMessage: "Please enter a valid phone number.",
+    });
+  }
+
+  if (message.length < 10 || message.length > 2000) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: "Please enter a message between 10 and 2000 characters.",
     });
   }
 
@@ -63,10 +69,10 @@ export default defineEventHandler(async (event) => {
   try {
     await transporter.sendMail({
       from: `"Happitwin Partner Requests" <${config.emailUsername}>`,
-      to: PARTNERSHIP_INBOX,
+      to: config.emailUsername,
       replyTo: email,
       subject: "New Happitwin partnership request",
-      text: `A visitor would like to become a Happitwin event partner.\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}`,
+      text: `A visitor would like to become a Happitwin event partner.\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\n\nMessage:\n${message}`,
     });
   } catch (error) {
     console.error("Failed to deliver Happitwin partnership request:", error);
