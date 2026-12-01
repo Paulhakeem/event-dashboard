@@ -60,10 +60,10 @@ useHead({
                 Explore Events
               </NuxtLink>
               <NuxtLink
-                to="/signup"
+                to="/partner"
                 class="px-8 py-3 border-2 border-white text-white font-semibold rounded-lg hover:bg-white/10 transition duration-200 text-center"
               >
-                Be Organiser😁
+                Be our partner😁
               </NuxtLink>
             </div>
 

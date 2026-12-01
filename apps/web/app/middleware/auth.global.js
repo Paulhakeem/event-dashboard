@@ -29,6 +29,7 @@ export default defineNuxtRouteMiddleware((to) => {
     "/eventPage",
     "/about",
     "/contacts",
+    "/partner",
     "/login",
     "/signup",
     "/verifyEmail",

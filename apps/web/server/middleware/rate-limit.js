@@ -18,6 +18,7 @@ const RULES = [
   { path: "/api/booking/stkpush", limit: 10 },
   { path: "/api/booking/payhero-callback", limit: 600 },
   { path: "/api/subscribe/mail", limit: 5 },
+  { path: "/api/partner-request", limit: 5 },
 ];
 
 const DEFAULT_LIMIT = 300;
