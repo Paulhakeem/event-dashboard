@@ -18,7 +18,7 @@ useHead({
 </script>
 
 <template>
-  <div>
+  <div class="font-geist">
     <!-- Hero Section -->
     <header
       class="relative w-full min-h-125 sm:min-h-150 md:min-h-175 bg-cover bg-center flex items-center justify-center overflow-hidden"
@@ -36,10 +36,14 @@ useHead({
           <div class="space-y-6 text-center md:text-left">
             <div class="space-y-3">
               <h1
-                class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-tight"
+                class="font-geist text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-tight"
               >
                 HappiTwin
-                <span class="text-amber-300 block md:inline">Events</span>
+                <span
+                  class="font-geist-pixel text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-normal text-amber-300 block md:inline"
+                >
+                  Events
+                </span>
               </h1>
               <p
                 class="text-base sm:text-lg md:text-xl text-gray-200 leading-relaxed max-w-md mx-auto md:mx-0"

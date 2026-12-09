@@ -115,6 +115,11 @@
                   }"
                   class="px-3 py-1 rounded-full text-white text-xs font-semibold capitalize shadow-md"
                 >
+                  <span
+                    v-if="event.status === 'live'"
+                    aria-hidden="true"
+                    class="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-white align-middle"
+                  ></span>
                   {{ event.status || "upcoming" }}
                 </span>
               </div>

@@ -3,10 +3,6 @@
     class="relative min-h-screen overflow-hidden bg-[#f8f7f3] dark:bg-zinc-950 px-4 py-8 text-slate-900 dark:text-white sm:px-6 sm:py-10 lg:px-8 lg:py-14"
   >
     <div
-      class="pointer-events-none absolute -right-28 top-40 h-80 w-80 rounded-full bg-amber-200/40 blur-3xl"
-      aria-hidden="true"
-    />
-    <div
       class="pointer-events-none absolute -left-32 bottom-20 h-96 w-96 rounded-full bg-[#13284b]/10 blur-3xl"
       aria-hidden="true"
     />

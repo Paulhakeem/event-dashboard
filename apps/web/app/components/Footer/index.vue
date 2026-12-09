@@ -156,9 +156,9 @@ const columns = [
   {
     title: "Organisers",
     links: [
-      { name: "Create an event", path: "/signup" },
+      { name: "Create an event", path: "/partner" },
       { name: "Dashboard", path: "/login" },
-      { name: "Sell tickets", path: "/signup" },
+      { name: "Sell tickets", path: "/partner" },
     ],
   },
   {
