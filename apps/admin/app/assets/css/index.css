@@ -147,12 +147,33 @@ html.dark {
     background-color: var(--color-neutral-950);
   }
 
+  .dark [class~="bg-gray-50/95"]:not([class*="dark:bg-"]) {
+    background-color: var(--color-neutral-950);
+  }
+
   .dark [class~="bg-gray-100"]:not([class*="dark:bg-"]) {
     background-color: var(--color-neutral-800);
   }
 
   .dark [class~="bg-gray-200"]:not([class*="dark:bg-"]) {
     background-color: var(--color-neutral-700);
+  }
+
+  .dark [class~="hover:bg-white"]:hover,
+  .dark [class~="hover:bg-white/60"]:hover,
+  .dark [class~="hover:bg-gray-50"]:hover,
+  .dark [class~="hover:bg-gray-50/60"]:hover,
+  .dark [class~="hover:bg-gray-50/70"]:hover {
+    background-color: var(--color-neutral-800);
+  }
+
+  .dark [class~="hover:bg-gray-100"]:hover,
+  .dark [class~="hover:bg-gray-200"]:hover {
+    background-color: var(--color-neutral-700);
+  }
+
+  .dark [class~="focus:bg-white"]:focus {
+    background-color: var(--color-neutral-900);
   }
 
   .dark [class~="text-gray-900"]:not([class*="dark:text-"]) {

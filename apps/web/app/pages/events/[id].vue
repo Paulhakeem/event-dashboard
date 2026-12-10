@@ -133,7 +133,12 @@
                   Location
                 </p>
                 <p class="text-sm font-semibold text-gray-900 dark:text-white">
-                  📍 {{ event?.location }}
+                  <Icon
+                    name="mdi:map-marker-radius"
+                    class="mr-1 text-rose-500 dark:text-rose-400"
+                    aria-hidden="true"
+                  />
+                  {{ event?.location }}
                 </p>
               </div>
 
@@ -146,7 +151,12 @@
                   Type
                 </p>
                 <p class="text-sm font-semibold text-gray-900 dark:text-white">
-                  🎭 {{ event?.eventType || "Event" }}
+                  <Icon
+                    name="mdi:theater"
+                    class="mr-1 text-violet-600 dark:text-violet-400"
+                    aria-hidden="true"
+                  />
+                  {{ event?.eventType || "Event" }}
                 </p>
               </div>
 
@@ -200,7 +210,11 @@
                   <div
                     class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white text-[#13284b] shadow-sm dark:bg-neutral-800 dark:text-amber-300"
                   >
-                    <Icon name="mdi:calendar-month" class="text-xl" />
+                    <Icon
+                      name="mdi:calendar-range"
+                      class="text-xl text-sky-600 dark:text-sky-400"
+                      aria-hidden="true"
+                    />
                   </div>
                   <div class="min-w-0">
                     <p
@@ -217,7 +231,11 @@
                       v-if="formatEventTimeRange(event?.startTime, event?.endTime)"
                       class="mt-1 flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-neutral-400"
                     >
-                      <Icon name="mdi:clock-outline" />
+                      <Icon
+                        name="mdi:clock-time-four-outline"
+                        class="text-amber-500 dark:text-amber-400"
+                        aria-hidden="true"
+                      />
                       {{
                         formatEventTimeRange(event?.startTime, event?.endTime)
                       }}

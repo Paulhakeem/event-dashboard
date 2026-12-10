@@ -165,13 +165,18 @@
 
               <div class="space-y-2 mb-4">
                 <div class="flex items-center text-gray-600 dark:text-neutral-300 text-sm">
-                  <span class="mr-2">📍</span>
+                  <Icon
+                    name="mdi:map-marker-radius"
+                    class="mr-2 shrink-0 text-base text-rose-500 dark:text-rose-400"
+                    aria-hidden="true"
+                  />
                   <p class="truncate">{{ event.location }}</p>
                 </div>
                 <div class="flex items-center text-gray-600 dark:text-neutral-300 text-sm">
                   <Icon
-                    name="mdi:calendar-month"
-                    class="mr-2 text-base text-[#13284b] dark:text-white"
+                    name="mdi:calendar-range"
+                    class="mr-2 shrink-0 text-base text-sky-600 dark:text-sky-400"
+                    aria-hidden="true"
                   />
                   <p>
                     {{
@@ -187,8 +192,9 @@
                   class="flex items-center text-gray-600 dark:text-neutral-300 text-sm"
                 >
                   <Icon
-                    name="mdi:clock-outline"
-                    class="mr-2 text-base text-[#13284b] dark:text-white"
+                    name="mdi:clock-time-four-outline"
+                    class="mr-2 shrink-0 text-base text-amber-500 dark:text-amber-400"
+                    aria-hidden="true"
                   />
                   <p>{{ formatEventTimeRange(event.startTime, event.endTime) }}</p>
                 </div>

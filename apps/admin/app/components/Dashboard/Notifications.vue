@@ -1,5 +1,7 @@
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-purple-50 p-6 lg:p-8">
+  <div
+    class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-purple-50 p-6 lg:p-8 dark:from-neutral-950 dark:via-neutral-900 dark:to-purple-950"
+  >
     <div class="max-w-4xl mx-auto">
       <!-- Header -->
       <div class="mb-10">
@@ -15,7 +17,11 @@
               </div>
             </div>
             <div>
-              <h1 class="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">Notifications</h1>
+              <h1
+                class="text-3xl lg:text-4xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent dark:from-neutral-100 dark:to-neutral-300"
+              >
+                Notifications
+              </h1>
               <p class="text-gray-600 mt-1">
                 {{ notifications.length === 0 ? "You're all caught up" : `You have ${notifications.length} notification${notifications.length !== 1 ? "s" : ""}` }}
               </p>
