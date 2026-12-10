@@ -144,6 +144,11 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import logo from "~/assets/logo/happitwin.png";
 
+useHead({
+  title: "Your Dashboard | Happitwin Events",
+  meta: [{ name: "robots", content: "noindex, follow" }],
+});
+
 const { userSidebarMenu } = userDashboardBar();
 const route = useRoute();
 const { user } = useAuth();

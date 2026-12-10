@@ -1,6 +1,11 @@
 <script setup>
 import { ref } from "vue"
 
+useHead({
+  title: "Verify Email | Happitwin Events",
+  meta: [{ name: "robots", content: "noindex, follow" }],
+});
+
 const route = useRoute()
 const email = route.query.email
 const code = ref("")

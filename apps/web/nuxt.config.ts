@@ -131,6 +131,8 @@ export default defineNuxtConfig({
       process.env.NUXT_PUBLIC_GOOGLE_CLIENT_ID,
 
     public: {
+      siteUrl:
+        process.env.APP_URL || "https://happitwineventslimited.co.ke",
       cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME,
       createEventApi: process.env.CREATE_EVENT_API,
       eventApi: process.env.EVENT_API,

@@ -1,2 +1,9 @@
 User-Agent: *
-Disallow:
+Allow: /
+
+Disallow: /user/
+Disallow: /Login
+Disallow: /Signup
+Disallow: /verifyEmail
+
+Sitemap: https://happitwineventslimited.co.ke/sitemap.xml

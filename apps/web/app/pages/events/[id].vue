@@ -118,7 +118,7 @@
             <div class="mb-8">
               <img
                 :src="event?.image"
-                alt="Event"
+                :alt="`${event?.title || 'Event'} poster`"
                 class="w-full h-96 object-cover rounded-2xl shadow-lg"
               />
             </div>
@@ -819,4 +819,75 @@ const {
   copyShareLink,
   handleBooking,
 } = useEventDetails();
+
+const route = useRoute();
+const config = useRuntimeConfig();
+const siteUrl = String(config.public.siteUrl || "https://happitwineventslimited.co.ke").replace(/\/$/, "");
+const eventTitle = computed(() =>
+  event.value?.title
+    ? `${event.value.title} | Happitwin Events`
+    : "Event | Happitwin Events",
+);
+const eventDescription = computed(() => {
+  const description = String(event.value?.description || "").replace(/\s+/g, " ").trim();
+  if (description) return description.slice(0, 160);
+  if (event.value?.location) {
+    return `Discover ${event.value.title || "this event"} in ${event.value.location} and book tickets on Happitwin Events.`;
+  }
+  return "Discover event details and book tickets on Happitwin Events.";
+});
+const eventImage = computed(() => {
+  const image = String(event.value?.image || "").trim();
+  if (!image) return "";
+  return /^https?:\/\//i.test(image) ? image : `${siteUrl}${image.startsWith("/") ? "" : "/"}${image}`;
+});
+const canonicalUrl = computed(
+  () => `${siteUrl}${route.path === "/" ? "" : route.path}`,
+);
+
+useSeoMeta({
+  title: eventTitle,
+  description: eventDescription,
+  ogTitle: eventTitle,
+  ogDescription: eventDescription,
+  ogType: "event",
+  ogUrl: canonicalUrl,
+  ogImage: eventImage,
+  twitterCard: "summary_large_image",
+  twitterTitle: eventTitle,
+  twitterDescription: eventDescription,
+  twitterImage: eventImage,
+});
+
+useHead({
+  link: [{ rel: "canonical", href: canonicalUrl }],
+  script: [
+    {
+      type: "application/ld+json",
+      children: computed(() => {
+        if (!event.value?._id) return "";
+        const startDate = event.value.startDate || event.value.date;
+        const endDate = event.value.endDate || startDate;
+        const schema = {
+          "@context": "https://schema.org",
+          "@type": "Event",
+          name: event.value.title,
+          description: eventDescription.value,
+          image: eventImage.value ? [eventImage.value] : undefined,
+          startDate: startDate ? new Date(startDate).toISOString() : undefined,
+          endDate: endDate ? new Date(endDate).toISOString() : undefined,
+          eventStatus: "https://schema.org/EventScheduled",
+          eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+          location: {
+            "@type": "Place",
+            name: event.value.location || "Kenya",
+            address: event.value.location || "Kenya",
+          },
+          url: canonicalUrl.value,
+        };
+        return JSON.stringify(schema);
+      }),
+    },
+  ],
+});
 </script>

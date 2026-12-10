@@ -22,22 +22,39 @@ export default function useEventBooking() {
 
   /* ---------------- LOAD EVENT ---------------- */
 
-  watchEffect(async () => {
-    if (!id.value) return;
-    try {
-      loading.value = true;
-      error.value = null;
+  const eventRequest = useAsyncData(
+    () => `event-${id.value}`,
+    () => $fetch(`${config.public.bookingEvent}/${id.value}`),
+    { watch: [id] },
+  );
 
-      const res = await $fetch(`${config.public.bookingEvent}/${id.value}`);
+  watch(
+    eventRequest.data,
+    (result) => {
+      event.value = result?.eventData || {};
+    },
+    { immediate: true },
+  );
 
-      event.value = res.eventData;
-    } catch (err) {
-      error.value = err?.data?.statusMessage || err?.message || "Failed to load event";
-      // If it's a 404, keep error but ensure we can detect it
-    } finally {
-      loading.value = false;
-    }
-  });
+  watch(
+    eventRequest.pending,
+    (pending) => {
+      loading.value = pending;
+    },
+    { immediate: true },
+  );
+
+  watch(
+    eventRequest.error,
+    (fetchError) => {
+      error.value =
+        fetchError?.data?.statusMessage ||
+        fetchError?.statusMessage ||
+        fetchError?.message ||
+        null;
+    },
+    { immediate: true },
+  );
 
   /* ---------------- VERIFY PAYMENT ---------------- */
 
