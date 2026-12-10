@@ -32,6 +32,14 @@ const pendingPaymentSchema = new mongoose.Schema(
         _id: false,
       },
     ],
+    attendees: [
+      {
+        ticketType: { type: String, required: true },
+        attendeeName: { type: String, required: true, maxlength: 100 },
+        companionName: { type: String, default: "", maxlength: 100 },
+        _id: false,
+      },
+    ],
     amount: { type: Number, required: true },
     payheroReference: { type: String },
     status: {

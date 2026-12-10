@@ -10,6 +10,7 @@ export default function useEventDetails() {
     paymentStatus,
     error,
     successMessage,
+    ticketPdfs,
     bookAndPay,
     checkPaymentStatus,
   } = useEventBooking();
@@ -46,6 +47,7 @@ export default function useEventDetails() {
   const lastName = ref("");
   const email = ref("");
   const ticketSelections = ref([]);
+  const attendees = ref([]);
 
   // Logged-in users book with their account details by default; guests type
   // their own. The fields stay editable either way.
@@ -154,6 +156,48 @@ export default function useEventDetails() {
       })),
   );
 
+  watch(
+    selectedTickets,
+    (tickets) => {
+      const previous = new Map(
+        attendees.value.map((attendee) => [
+          `${attendee.ticketType.toLowerCase()}-${attendee.ticketIndex}`,
+          attendee,
+        ]),
+      );
+      attendees.value = tickets.flatMap((ticket) =>
+        Array.from({ length: ticket.quantity }, (_, ticketIndex) => {
+          const key = `${ticket.ticketType.toLowerCase()}-${ticketIndex}`;
+          return (
+            previous.get(key) || {
+              ticketType: ticket.ticketType,
+              ticketIndex,
+              isBuyer: false,
+              attendeeName: "",
+              companionName: "",
+            }
+          );
+        }),
+      );
+    },
+    { immediate: true },
+  );
+
+  const isCouplesTicket = (ticketType) => /coupl|caupl/i.test(ticketType);
+
+  const attendeesComplete = computed(() =>
+    attendees.value.length === totalQuantity.value &&
+    attendees.value.every((attendee) => {
+      const hasAttendeeName =
+        attendee.isBuyer ||
+        String(attendee.attendeeName || "").trim().length >= 2;
+      const hasCompanionName =
+        !isCouplesTicket(attendee.ticketType) ||
+        String(attendee.companionName || "").trim().length >= 2;
+      return hasAttendeeName && hasCompanionName;
+    }),
+  );
+
   const quantityOf = (ticket) => {
     const name = ticketName(ticket);
     return (
@@ -222,6 +266,7 @@ export default function useEventDetails() {
       !isEventSoldOut.value &&
       totalQuantity.value > 0 &&
       totalQuantity.value <= maxQuantity.value &&
+      attendeesComplete.value &&
       selectedTickets.value.every((t) => {
         const match = ev.customTickets?.find(
           (c) =>
@@ -260,6 +305,13 @@ export default function useEventDetails() {
       firstName: firstName.value,
       lastName: lastName.value,
       email: email.value,
+      attendees: attendees.value.map((attendee) => ({
+        ticketType: attendee.ticketType,
+        attendeeName: attendee.isBuyer
+          ? `${firstName.value} ${lastName.value}`.trim()
+          : attendee.attendeeName.trim(),
+        companionName: attendee.companionName.trim(),
+      })),
     });
   };
 
@@ -269,6 +321,7 @@ export default function useEventDetails() {
     paymentStatus,
     error,
     successMessage,
+    ticketPdfs,
     checkPaymentStatus,
     user,
     paymentAlert,
@@ -277,6 +330,8 @@ export default function useEventDetails() {
     lastName,
     email,
     ticketSelections,
+    attendees,
+    isCouplesTicket,
     priceOf,
     ticketAvailable,
     isTicketTypeSoldOut,

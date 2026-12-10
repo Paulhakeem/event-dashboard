@@ -163,6 +163,15 @@
                 >
                   {{ ticket.ticketCode || "Ticket code unavailable" }}
                 </p>
+                <p
+                  v-if="ticket.holderName || ticket.companionName"
+                  class="mt-1 text-xs text-slate-600 dark:text-neutral-300"
+                >
+                  {{ ticket.holderName || "Ticket holder" }}
+                  <template v-if="ticket.companionName">
+                    &amp; {{ ticket.companionName }}
+                  </template>
+                </p>
               </div>
             </div>
 
@@ -252,6 +261,15 @@
           <p class="text-xs text-gray-500">
             {{ selectedTicket.ticketType }} ticket
           </p>
+          <p
+            v-if="selectedTicket.holderName || selectedTicket.companionName"
+            class="mt-1 text-xs text-gray-600"
+          >
+            For {{ selectedTicket.holderName || "Ticket holder" }}
+            <template v-if="selectedTicket.companionName">
+              &amp; {{ selectedTicket.companionName }}
+            </template>
+          </p>
         </div>
         <button
           type="button"
@@ -337,12 +355,16 @@ const purchasedTicketCount = computed(() =>
 const openTicket = async (ticket) => {
   selectedTicket.value = ticket;
   const userName =
+    ticket.holderName ||
     ticket.userName ||
     ticket.name ||
     `${ticket.firstName || ticket.userId?.firstName || ""} ${ticket.lastName || ticket.userId?.lastName || ""}`.trim() ||
     "Ticket holder";
   const qrPayload = [
     `Name: ${userName}`,
+    ...(ticket.companionName
+      ? [`Second attendee: ${ticket.companionName}`]
+      : []),
     `Event: ${ticket.eventName}`,
     `Ticket type: ${ticket.ticketType}`,
     `Quantity: ${ticketQuantity(ticket)}`,

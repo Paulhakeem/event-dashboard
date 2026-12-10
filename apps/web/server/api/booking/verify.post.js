@@ -256,6 +256,14 @@ async function sendBookingEmails({
   return delivery;
 }
 
+function getTicketUnitAmount(line, index) {
+  const totalAmount = Math.round(Number(line.amount) || 0);
+  const quantity = Math.floor(Number(line.quantity) || 0);
+  const baseAmount = Math.floor(totalAmount / quantity);
+  const remainder = totalAmount % quantity;
+  return baseAmount + (index < remainder ? 1 : 0);
+}
+
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
   const authUser = await getOptionalAuth(event);
@@ -519,6 +527,65 @@ export default defineEventHandler(async (event) => {
     };
   });
 
+  const savedAttendees = Array.isArray(pending.attendees)
+    ? pending.attendees.map((attendee) => ({
+        ticketType: String(attendee.ticketType || "").trim(),
+        attendeeName: String(attendee.attendeeName || "").trim(),
+        companionName: String(attendee.companionName || "").trim(),
+      }))
+    : [];
+  const buyerName =
+    `${userData.firstName || ""} ${userData.lastName || ""}`.trim() ||
+    userData.email;
+
+  if (
+    savedAttendees.length > 0 &&
+    savedAttendees.length !==
+      ticketLines.reduce((sum, line) => sum + line.quantity, 0)
+  ) {
+    throw createError({
+      statusCode: 500,
+      statusMessage:
+        "Attendee details do not match the confirmed ticket quantity. Please contact support.",
+    });
+  }
+
+  const attendeeQueues = new Map();
+  for (const attendee of savedAttendees) {
+    const key = attendee.ticketType.toLowerCase();
+    const queue = attendeeQueues.get(key) || [];
+    queue.push(attendee);
+    attendeeQueues.set(key, queue);
+  }
+
+  for (const line of ticketLines) {
+    const queue = attendeeQueues.get(line.ticketType.toLowerCase());
+    if (savedAttendees.length > 0 && (!queue || queue.length < line.quantity)) {
+      throw createError({
+        statusCode: 500,
+        statusMessage:
+          "Attendee details do not match the confirmed ticket types. Please contact support.",
+      });
+    }
+
+    line.attendees =
+      savedAttendees.length > 0
+        ? queue.splice(0, line.quantity)
+        : Array.from({ length: line.quantity }, () => ({
+            ticketType: line.ticketType,
+            attendeeName: buyerName,
+            companionName: "",
+          }));
+  }
+
+  if ([...attendeeQueues.values()].some((queue) => queue.length > 0)) {
+    throw createError({
+      statusCode: 500,
+      statusMessage:
+        "Attendee details do not match the confirmed ticket types. Please contact support.",
+    });
+  }
+
   const ticketCount = ticketLines.reduce(
     (sum, line) => sum + Math.floor(Number(line.quantity) || 0),
     0,
@@ -644,38 +711,44 @@ export default defineEventHandler(async (event) => {
           const lineCount = Math.floor(Number(line.quantity) || 0);
           if (lineCount < 1) continue;
 
-          let ticketCode;
-          let created = false;
+          for (let index = 0; index < lineCount; index++) {
+            let ticketCode;
+            let created = false;
 
-          for (let retries = 3; retries > 0; retries--) {
-            ticketCode = generateTicketCode();
-            const exists = await Ticket.findOne({ ticketCode });
-            if (!exists) {
-              created = true;
-              break;
+            for (let retries = 3; retries > 0; retries--) {
+              ticketCode = generateTicketCode();
+              const exists = await Ticket.findOne({ ticketCode });
+              if (!exists) {
+                created = true;
+                break;
+              }
             }
-          }
 
-          if (!created) {
-            throw createError({
-              statusCode: 500,
-              statusMessage: "Failed to generate unique ticket code",
+            if (!created) {
+              throw createError({
+                statusCode: 500,
+                statusMessage: "Failed to generate unique ticket code",
+              });
+            }
+
+            const attendee = line.attendees[index];
+            const nameParts = attendee.attendeeName.split(/\s+/);
+            await Ticket.create({
+              ticketCode,
+              eventName: eventData.title,
+              eventId: eventData._id,
+              userEmail: userData.email,
+              userId: userData._id || null,
+              firstName: nameParts.shift() || "",
+              lastName: nameParts.join(" "),
+              holderName: attendee.attendeeName,
+              companionName: attendee.companionName,
+              bookingId: existingBooking._id,
+              ticketType: line.ticketType,
+              quantity: 1,
+              amount: getTicketUnitAmount(line, index),
             });
           }
-
-          await Ticket.create({
-            ticketCode,
-            eventName: eventData.title,
-            eventId: eventData._id,
-            userEmail: userData.email,
-            userId: userData._id || null,
-            firstName: userData.firstName || "",
-            lastName: userData.lastName || "",
-            bookingId: existingBooking._id,
-            ticketType: line.ticketType,
-            quantity: lineCount,
-            amount: Math.round(Number(line.amount) || 0),
-          });
         }
       }
 
@@ -694,8 +767,14 @@ export default defineEventHandler(async (event) => {
     const emailTickets = [];
 
     for (const ticket of savedTickets) {
+      const ticketHolder =
+        ticket.holderName ||
+        `${ticket.firstName || userData.firstName || ""} ${ticket.lastName || userData.lastName || ""}`.trim();
       const qrPayload = [
-        `Name: ${`${userData.firstName || ""} ${userData.lastName || ""}`.trim()}`,
+        `Name: ${ticketHolder}`,
+        ...(ticket.companionName
+          ? [`Second attendee: ${ticket.companionName}`]
+          : []),
         `Event: ${eventData.title}`,
         `Ticket type: ${ticket.ticketType}`,
         `Quantity: ${ticket.quantity || 1}`,
@@ -717,7 +796,9 @@ export default defineEventHandler(async (event) => {
         quantity: ticket.quantity || 1,
         amount: ticket.amount,
         reference: existingBooking.transactionId || transactionId,
-        name: `${userData.firstName || ""} ${userData.lastName || ""}`.trim(),
+        name: ticket.companionName
+          ? `${ticketHolder} & ${ticket.companionName}`
+          : ticketHolder,
         email: userData.email,
         qrBuffer,
       });
@@ -743,6 +824,10 @@ export default defineEventHandler(async (event) => {
       booking: existingBooking,
       emailDelivery,
       ticketPdfBase64: emailTickets[0]?.pdfBuffer.toString("base64"),
+      ticketPdfs: emailTickets.map((ticket) => ({
+        ticketCode: ticket.ticketCode,
+        pdfBase64: ticket.pdfBuffer.toString("base64"),
+      })),
     };
   }
 
@@ -920,82 +1005,88 @@ export default defineEventHandler(async (event) => {
     organiserId: eventData.createdBy,
   });
 
-  /* ── GENERATE TICKETS (one per ticket line, with its quantity) ─ */
+  /* ── GENERATE ONE UNIQUELY SCANNABLE TICKET PER ATTENDEE ───── */
   const tickets = [];
 
   for (const line of ticketLines) {
     const lineCount = Math.floor(Number(line.quantity) || 0);
     if (lineCount < 1) continue;
 
-    /* ── Generate unique ticket code ───────────────────────────── */
-    let ticketCode;
-    let created = false;
+    for (let attendeeIndex = 0; attendeeIndex < lineCount; attendeeIndex++) {
+      let ticketCode;
+      let created = false;
 
-    for (let retries = 3; retries > 0; retries--) {
-      ticketCode = generateTicketCode();
-      const exists = await Ticket.findOne({ ticketCode });
-      if (!exists) {
-        created = true;
-        break;
+      for (let retries = 3; retries > 0; retries--) {
+        ticketCode = generateTicketCode();
+        const exists = await Ticket.findOne({ ticketCode });
+        if (!exists) {
+          created = true;
+          break;
+        }
       }
-    }
 
-    if (!created) {
-      throw createError({
-        statusCode: 500,
-        statusMessage: "Failed to generate unique ticket code",
+      if (!created) {
+        throw createError({
+          statusCode: 500,
+          statusMessage: "Failed to generate unique ticket code",
+        });
+      }
+
+      const attendee = line.attendees[attendeeIndex];
+      const nameParts = attendee.attendeeName.split(/\s+/);
+
+      await Ticket.create({
+        ticketCode,
+        eventName: eventData.title,
+        eventId: eventData._id,
+        userEmail: userData.email,
+        userId: userData._id || null,
+        firstName: nameParts.shift() || "",
+        lastName: nameParts.join(" "),
+        holderName: attendee.attendeeName,
+        companionName: attendee.companionName,
+        bookingId: booking._id,
+        ticketType: line.ticketType,
+        quantity: 1,
+        amount: getTicketUnitAmount(line, attendeeIndex),
       });
+
+      const qrPayload = [
+        `Name: ${attendee.attendeeName}`,
+        ...(attendee.companionName
+          ? [`Second attendee: ${attendee.companionName}`]
+          : []),
+        `Event: ${eventData.title}`,
+        `Ticket type: ${line.ticketType}`,
+        `Ticket code: ${ticketCode}`,
+      ].join("\n");
+
+      const qrBuffer = await QRCode.toBuffer(qrPayload, {
+        type: "png",
+        width: 200,
+        margin: 2,
+        errorCorrectionLevel: "L",
+        color: { dark: "#000000", light: "#ffffff" },
+      });
+
+      const pdfBuffer = await generateTicketPdf({
+        eventTitle: eventData.title,
+        eventDate: new Date(eventData.date).toDateString(),
+        location: eventData.location,
+        ticketCode,
+        ticketType: line.ticketType,
+        quantity: 1,
+        amount: getTicketUnitAmount(line, attendeeIndex),
+        reference: transactionId,
+        name: attendee.companionName
+          ? `${attendee.attendeeName} & ${attendee.companionName}`
+          : attendee.attendeeName,
+        email: userData.email,
+        qrBuffer,
+      });
+
+      tickets.push({ ticketCode, pdfBuffer });
     }
-
-    const lineAmount = Math.round(Number(line.amount) || 0);
-
-    await Ticket.create({
-      ticketCode,
-      eventName: eventData.title,
-      eventId: eventData._id,
-      userEmail: userData.email,
-      userId: userData._id || null,
-      firstName: userData.firstName || "",
-      lastName: userData.lastName || "",
-      bookingId: booking._id,
-      ticketType: line.ticketType,
-      quantity: lineCount,
-      amount: lineAmount,
-    });
-
-    /* ── Generate this ticket's QR + PDF ───────────────────────── */
-    const qrPayload = [
-      `Name: ${`${userData.firstName || ""} ${userData.lastName || ""}`.trim()}`,
-      `Event: ${eventData.title}`,
-      `Ticket type: ${line.ticketType}`,
-      `Quantity: ${lineCount}`,
-      `Ticket code: ${ticketCode}`,
-    ].join("\n");
-
-    // Pure black on white = maximum contrast = easiest to scan
-    const qrBuffer = await QRCode.toBuffer(qrPayload, {
-      type: "png",
-      width: 200,
-      margin: 2,
-      errorCorrectionLevel: "L",
-      color: { dark: "#000000", light: "#ffffff" },
-    });
-
-    const pdfBuffer = await generateTicketPdf({
-      eventTitle: eventData.title,
-      eventDate: new Date(eventData.date).toDateString(),
-      location: eventData.location,
-      ticketCode,
-      ticketType: line.ticketType,
-      quantity: lineCount,
-      amount: lineAmount,
-      reference: transactionId,
-      name: `${userData.firstName || ""} ${userData.lastName || ""}`.trim(),
-      email: userData.email,
-      qrBuffer,
-    });
-
-    tickets.push({ ticketCode, pdfBuffer });
   }
 
   try {
@@ -1200,6 +1291,10 @@ export default defineEventHandler(async (event) => {
     booking,
     ticketCount,
     ticketPdfBase64: tickets[0]?.pdfBuffer.toString("base64"),
+    ticketPdfs: tickets.map((ticket) => ({
+      ticketCode: ticket.ticketCode,
+      pdfBase64: ticket.pdfBuffer.toString("base64"),
+    })),
     emailDelivery,
   };
 });

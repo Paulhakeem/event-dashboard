@@ -257,6 +257,107 @@ export default defineEventHandler(async (event) => {
     });
   }
 
+  const expectedAttendeeCounts = new Map();
+  for (const ticket of tickets) {
+    const key = ticket.ticketType.toLowerCase();
+    expectedAttendeeCounts.set(
+      key,
+      (expectedAttendeeCounts.get(key) || 0) + ticket.quantity,
+    );
+  }
+  if (body.attendees !== undefined && !Array.isArray(body.attendees)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: "Attendee details must be provided as a list.",
+    });
+  }
+
+  const hasProvidedAttendees = Array.isArray(body.attendees);
+  const providedAttendees = hasProvidedAttendees
+    ? body.attendees
+    : tickets.flatMap((ticket) =>
+        Array.from({ length: ticket.quantity }, () => ({
+          ticketType: ticket.ticketType,
+          attendeeName: `${firstName} ${lastName}`.trim(),
+          companionName: "",
+        })),
+      );
+
+  if (providedAttendees.length !== ticketCount) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: "Add attendee details for each ticket.",
+    });
+  }
+
+  const attendeeCounts = new Map();
+  const attendees = providedAttendees.map((attendee) => {
+    const ticketType = String(attendee?.ticketType || "").trim();
+    const key = ticketType.toLowerCase();
+    const expectedCount = expectedAttendeeCounts.get(key);
+    const attendeeName = String(attendee?.attendeeName || "").trim();
+    const companionName = String(attendee?.companionName || "").trim();
+
+    if (!expectedCount) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: "Attendee ticket type does not match your selection.",
+      });
+    }
+
+    const count = (attendeeCounts.get(key) || 0) + 1;
+    if (count > expectedCount) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: "Too many attendees were provided for a ticket type.",
+      });
+    }
+    attendeeCounts.set(key, count);
+
+    if (attendeeName.length < 2 || attendeeName.length > 100) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: "Enter a valid full name for each ticket holder.",
+      });
+    }
+
+    if (
+      hasProvidedAttendees &&
+      /coupl|caupl/i.test(ticketType) &&
+      companionName.length < 2
+    ) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: "Enter the second attendee name for couples tickets.",
+      });
+    }
+
+    if (companionName.length > 100) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: "Attendee names must be 100 characters or fewer.",
+      });
+    }
+
+    const selectedTicket = tickets.find(
+      (ticket) => ticket.ticketType.toLowerCase() === key,
+    );
+    return {
+      ticketType: selectedTicket.ticketType,
+      attendeeName,
+      companionName,
+    };
+  });
+
+  for (const [ticketType, quantity] of expectedAttendeeCounts) {
+    if (attendeeCounts.get(ticketType) !== quantity) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: "Add attendee details for each ticket.",
+      });
+    }
+  }
+
   const normalizedPhone = normalizePhone(phone);
 
   // This reference is generated on the server and used by all payment routes.
@@ -274,6 +375,7 @@ export default defineEventHandler(async (event) => {
     eventName: eventData.title,
     ticketType: tickets.map((ticket) => ticket.ticketType).join(", "),
     tickets,
+    attendees,
     quantity: ticketCount,
     amount,
     status: "pending",

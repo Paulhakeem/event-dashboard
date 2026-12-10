@@ -16,6 +16,8 @@ const TicketSchema = new mongoose.Schema(
     },
     firstName: { type: String },
     lastName: { type: String },
+    holderName: { type: String },
+    companionName: { type: String, default: "" },
     bookingId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "TotalBooking",

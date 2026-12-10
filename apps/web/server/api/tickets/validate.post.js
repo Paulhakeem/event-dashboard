@@ -13,8 +13,8 @@ const extractTicketCode = (value) => {
 const resolveHolderName = (ticket) => {
   const parts = [ticket?.firstName, ticket?.lastName].filter(Boolean);
   return (
-    parts.join(" ").trim() ||
     String(ticket?.holderName || ticket?.name || "").trim() ||
+    parts.join(" ").trim() ||
     [ticket?.userId?.firstName, ticket?.userId?.lastName]
       .filter(Boolean)
       .join(" ")
@@ -132,6 +132,7 @@ export default defineEventHandler(async (event) => {
     ticket: {
       ticketCode: ticket.ticketCode,
       userName: resolveHolderName(ticket),
+      companionName: ticket.companionName || "",
       eventName: ticket.eventName,
       ticketType: ticket.ticketType,
       quantity: ticket.quantity || 1,

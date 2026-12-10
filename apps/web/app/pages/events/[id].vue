@@ -612,7 +612,8 @@
                     v-if="!user"
                     class="mt-3 text-xs text-gray-500 dark:text-neutral-400"
                   >
-                    Your ticket and payment confirmation are sent to this email.
+                    Your booking confirmation and individual ticket PDFs are
+                    sent to this email.
                   </p>
 
                   <p
@@ -660,6 +661,94 @@
                   <p class="mt-2 text-xs text-gray-500 dark:text-neutral-400">
                     You'll receive an M-Pesa prompt on this number.
                   </p>
+                </div>
+
+                <div
+                  v-if="attendees.length"
+                  class="mb-6 border-b border-gray-100 pb-6 dark:border-neutral-800"
+                >
+                  <div class="mb-4">
+                    <div class="flex items-center gap-2">
+                      <Icon
+                        name="mdi:account-multiple-outline"
+                        class="text-lg text-amber-500"
+                      />
+                      <h4 class="text-sm font-bold text-[#13284b] dark:text-white">
+                        Who's coming?
+                      </h4>
+                    </div>
+                    <p class="mt-1 text-xs text-gray-500 dark:text-neutral-400">
+                      Add a name for each ticket. Your details will be used
+                      for any ticket you keep.
+                    </p>
+                  </div>
+
+                  <div class="space-y-3">
+                    <fieldset
+                      v-for="(attendee, index) in attendees"
+                      :key="`${attendee.ticketType}-${attendee.ticketIndex}`"
+                      class="rounded-xl border border-gray-200 p-3 dark:border-neutral-700"
+                    >
+                      <legend class="px-1 text-xs font-bold text-gray-700 dark:text-neutral-200">
+                        Ticket {{ index + 1 }} · {{ attendee.ticketType }}
+                      </legend>
+                      <label
+                        :for="`ticket-holder-${index}`"
+                        class="text-xs font-semibold text-gray-500 dark:text-neutral-400"
+                      >
+                        This ticket is for
+                      </label>
+                      <select
+                        :id="`ticket-holder-${index}`"
+                        v-model="attendee.isBuyer"
+                        class="mt-1 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-[#13284b] focus:ring-2 focus:ring-[#13284b]/10 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+                      >
+                        <option :value="false">Someone else</option>
+                        <option :value="true">Me ({{ firstName }} {{ lastName }})</option>
+                      </select>
+
+                      <div v-if="!attendee.isBuyer" class="mt-3">
+                        <label
+                          :for="`attendee-name-${index}`"
+                          class="text-xs font-semibold text-gray-500 dark:text-neutral-400"
+                        >
+                          Attendee full name
+                          <span class="text-red-500">*</span>
+                        </label>
+                        <input
+                          :id="`attendee-name-${index}`"
+                          v-model="attendee.attendeeName"
+                          type="text"
+                          autocomplete="off"
+                          maxlength="100"
+                          placeholder="e.g. Amina Wanjiku"
+                          class="mt-1 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-[#13284b] focus:ring-2 focus:ring-[#13284b]/10 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+                        />
+                      </div>
+
+                      <div
+                        v-if="isCouplesTicket(attendee.ticketType)"
+                        class="mt-3"
+                      >
+                        <label
+                          :for="`companion-name-${index}`"
+                          class="text-xs font-semibold text-gray-500 dark:text-neutral-400"
+                        >
+                          Second attendee full name
+                          <span class="text-red-500">*</span>
+                        </label>
+                        <input
+                          :id="`companion-name-${index}`"
+                          v-model="attendee.companionName"
+                          type="text"
+                          autocomplete="off"
+                          maxlength="100"
+                          placeholder="e.g. Brian Kamau"
+                          class="mt-1 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-[#13284b] focus:ring-2 focus:ring-[#13284b]/10 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
+                        />
+                      </div>
+                    </fieldset>
+                  </div>
                 </div>
               </div>
 
@@ -766,6 +855,26 @@
                   />
                   <span>{{ successMessage }}</span>
                 </div>
+
+                <div
+                  v-if="ticketPdfs.length"
+                  class="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-3 dark:border-blue-500/20 dark:bg-blue-500/10"
+                >
+                  <p class="mb-2 text-xs font-bold text-blue-800 dark:text-blue-200">
+                    Download each ticket PDF
+                  </p>
+                  <a
+                    v-for="(ticket, index) in ticketPdfs"
+                    :key="ticket.ticketCode"
+                    :href="ticket.url"
+                    :download="`ticket-${ticket.ticketCode}.pdf`"
+                    class="mb-2 flex items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#13284b] hover:bg-blue-100 last:mb-0 dark:bg-neutral-900 dark:text-blue-200 dark:hover:bg-neutral-800"
+                  >
+                    <span>Ticket {{ index + 1 }}</span>
+                    <span class="font-mono">{{ ticket.ticketCode }}</span>
+                    <Icon name="mdi:download" />
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -794,6 +903,7 @@ const {
   paymentStatus,
   error,
   successMessage,
+  ticketPdfs,
   checkPaymentStatus,
   user,
   paymentAlert,
@@ -801,6 +911,8 @@ const {
   firstName,
   lastName,
   email,
+  attendees,
+  isCouplesTicket,
   priceOf,
   ticketAvailable,
   isTicketTypeSoldOut,

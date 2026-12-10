@@ -1,3 +1,5 @@
+import { onBeforeUnmount } from "vue";
+
 export default function useEventBooking() {
   const config = useRuntimeConfig();
   const route = useRoute();
@@ -14,11 +16,19 @@ export default function useEventBooking() {
 
   const ticketPdfBase64 = ref(null);
   const ticketPdfUrl = ref(null);
+  const ticketPdfs = ref([]);
 
   // Contact details for the booking (account details when logged in,
   // otherwise the guest details typed into the booking form). Verification
   // needs the email so guests can claim a payment without an account.
   const bookingContact = ref({ firstName: "", lastName: "", email: "" });
+
+  onBeforeUnmount(() => {
+    if (ticketPdfUrl.value) URL.revokeObjectURL(ticketPdfUrl.value);
+    for (const ticket of ticketPdfs.value) {
+      URL.revokeObjectURL(ticket.url);
+    }
+  });
 
   /* ---------------- LOAD EVENT ---------------- */
 
@@ -79,6 +89,7 @@ export default function useEventBooking() {
       paymentStatus.value = "success";
 
       if (verifyResponse.ticketPdfBase64) {
+        if (ticketPdfUrl.value) URL.revokeObjectURL(ticketPdfUrl.value);
         ticketPdfBase64.value = verifyResponse.ticketPdfBase64;
 
         const binary = atob(ticketPdfBase64.value);
@@ -87,6 +98,19 @@ export default function useEventBooking() {
 
         ticketPdfUrl.value = URL.createObjectURL(blob);
       }
+
+      for (const ticket of ticketPdfs.value) {
+        URL.revokeObjectURL(ticket.url);
+      }
+      ticketPdfs.value = (verifyResponse.ticketPdfs || []).map((ticket) => {
+        const binary = atob(ticket.pdfBase64);
+        const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+        const blob = new Blob([bytes], { type: "application/pdf" });
+        return {
+          ticketCode: ticket.ticketCode,
+          url: URL.createObjectURL(blob),
+        };
+      });
     } catch (err) {
       throw err;
     } finally {
@@ -216,6 +240,7 @@ export default function useEventBooking() {
           firstName: bookingContact.value.firstName,
           lastName: bookingContact.value.lastName,
           email: bookingContact.value.email,
+          attendees: contact.attendees,
         },
       });
       paymentStatus.value = "waiting";
@@ -255,6 +280,7 @@ export default function useEventBooking() {
     error,
     successMessage,
     ticketPdfUrl,
+    ticketPdfs,
     bookAndPay,
     checkPaymentStatus,
     downloadTicket,
