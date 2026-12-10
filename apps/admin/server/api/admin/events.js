@@ -134,6 +134,68 @@ export default defineEventHandler(async (event) => {
     Object.entries(update).filter(([key]) => allowed.includes(key)),
   );
 
+  if (["date", "startDate", "endDate"].some((key) => key in changes)) {
+    const startRaw =
+      "startDate" in changes
+        ? changes.startDate
+        : "date" in changes
+          ? changes.date
+          : current.startDate;
+    const endRaw = "endDate" in changes ? changes.endDate : current.endDate;
+    const legacyDateRaw =
+      "date" in changes ? changes.date : current.date;
+    const parseOptionalDate = (value) => {
+      if (value == null || value === "") return null;
+      const parsed = new Date(value);
+      return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+    };
+
+    const startDate = parseOptionalDate(startRaw);
+    const endDate = parseOptionalDate(endRaw);
+    const legacyDate = parseOptionalDate(legacyDateRaw);
+    if (
+      startDate === undefined ||
+      endDate === undefined ||
+      legacyDate === undefined
+    ) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: "Enter valid event dates.",
+      });
+    }
+
+    if (startDate && endDate && endDate < startDate) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: "End date cannot be before the start date.",
+      });
+    }
+
+    const eventDate = startDate || endDate || legacyDate;
+    if (!eventDate) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: "An event date is required.",
+      });
+    }
+
+    changes.startDate = startDate;
+    changes.endDate = endDate;
+    changes.date = eventDate;
+  }
+
+  for (const key of ["startTime", "endTime"]) {
+    if (!(key in changes)) continue;
+    const time = String(changes[key] || "").trim();
+    if (time && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: "Enter event times in HH:MM format.",
+      });
+    }
+    changes[key] = time;
+  }
+
   if ("maxTicketsPerUser" in changes) {
     const raw = changes.maxTicketsPerUser;
     const parsed = Number(raw);

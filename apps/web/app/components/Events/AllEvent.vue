@@ -175,11 +175,10 @@
                   />
                   <p>
                     {{
-                      new Date(event.date).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })
+                      formatEventDateRange(
+                        event.startDate || event.date,
+                        event.endDate || event.startDate || event.date,
+                      )
                     }}
                   </p>
                 </div>
@@ -195,7 +194,7 @@
                 </div>
                 <div class="pt-1">
                   <CountdownTimer
-                    :date="event.date"
+                    :date="event.startDate || event.date"
                     :start-time="event.startTime"
                     :end-date="event.endDate"
                     :end-time="event.endTime"
@@ -385,7 +384,10 @@
 </template>
 
 <script setup>
-import { formatEventTimeRange } from "@velora/shared/composables/useEventTime";
+import {
+  formatEventDateRange,
+  formatEventTimeRange,
+} from "@velora/shared/composables/useEventTime";
 
 const events = ref([]);
 const loading = ref(true);

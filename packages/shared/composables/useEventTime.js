@@ -52,6 +52,28 @@ export function formatEventTimeRange(start, end) {
   return startLabel || endLabel || "";
 }
 
+export function formatEventDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
+export function formatEventDateRange(start, end) {
+  const startLabel = formatEventDate(start);
+  const endLabel = formatEventDate(end);
+  if (startLabel && endLabel && startLabel !== endLabel) {
+    return `${startLabel} – ${endLabel}`;
+  }
+  return startLabel || endLabel || "";
+}
+
 export function useTimeField(getValue, setValue) {
   const override = ref(null);
 

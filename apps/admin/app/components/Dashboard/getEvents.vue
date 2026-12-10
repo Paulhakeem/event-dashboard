@@ -469,17 +469,79 @@
               />
             </div>
 
-            <!-- Date -->
             <div class="flex flex-col gap-1.5">
               <label
+                for="edit-event-start-date"
                 class="text-xs font-semibold text-gray-500 uppercase tracking-wide"
-                >Date</label
               >
+                Start Date
+              </label>
               <input
-                v-model="editForm.date"
+                id="edit-event-start-date"
+                v-model="editForm.startDate"
                 type="date"
                 class="border border-gray-200 rounded-xl px-4 py-3 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#9c4e8b]/30 focus:border-[#9c4e8b] outline-none transition-all"
               />
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label
+                for="edit-event-end-date"
+                class="text-xs font-semibold text-gray-500 uppercase tracking-wide"
+              >
+                End Date
+              </label>
+              <input
+                id="edit-event-end-date"
+                v-model="editForm.endDate"
+                type="date"
+                :min="editForm.startDate || undefined"
+                class="border border-gray-200 rounded-xl px-4 py-3 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#9c4e8b]/30 focus:border-[#9c4e8b] outline-none transition-all"
+              />
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label
+                class="text-xs font-semibold text-gray-500 uppercase tracking-wide"
+                >Start Time</label
+              >
+              <div class="flex gap-2">
+                <input
+                  v-model="startTimeInput"
+                  type="time"
+                  class="min-w-0 flex-1 border border-gray-200 rounded-xl px-4 py-3 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#9c4e8b]/30 focus:border-[#9c4e8b] outline-none transition-all"
+                />
+                <select
+                  v-model="startPeriod"
+                  aria-label="Start time AM or PM"
+                  class="w-20 border border-gray-200 rounded-xl px-3 py-3 text-sm font-semibold bg-gray-50"
+                >
+                  <option value="AM">AM</option>
+                  <option value="PM">PM</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label
+                class="text-xs font-semibold text-gray-500 uppercase tracking-wide"
+                >End Time</label
+              >
+              <div class="flex gap-2">
+                <input
+                  v-model="endTimeInput"
+                  type="time"
+                  class="min-w-0 flex-1 border border-gray-200 rounded-xl px-4 py-3 text-sm bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#9c4e8b]/30 focus:border-[#9c4e8b] outline-none transition-all"
+                />
+                <select
+                  v-model="endPeriod"
+                  aria-label="End time AM or PM"
+                  class="w-20 border border-gray-200 rounded-xl px-3 py-3 text-sm font-semibold bg-gray-50"
+                >
+                  <option value="AM">AM</option>
+                  <option value="PM">PM</option>
+                </select>
+              </div>
             </div>
 
             <!-- Location -->
@@ -647,6 +709,8 @@
 </template>
 
 <script setup>
+import { useTimeField } from "@velora/shared/composables/useEventTime";
+
 const { token } = useAuth();
 const events = ref([]);
 const loading = ref(true);
@@ -682,6 +746,28 @@ onMounted(loadEvents);
 
 const { editingEvent, editForm, openEdit, closeEdit, addTicket, removeTicket } =
   updateEvent(events);
+const startTimeField = useTimeField(
+  () => editForm.value.startTime,
+  (value) => {
+    editForm.value.startTime = value;
+  },
+);
+const endTimeField = useTimeField(
+  () => editForm.value.endTime,
+  (value) => {
+    editForm.value.endTime = value;
+  },
+);
+const { time: startTimeInput, period: startPeriod } = startTimeField;
+const { time: endTimeInput, period: endPeriod } = endTimeField;
+
+watch(
+  editingEvent,
+  () => {
+    startTimeField.reset();
+    endTimeField.reset();
+  },
+);
 
 const eventTypes = computed(() => [
   ...new Set(events.value.map((event) => event.eventType).filter(Boolean)),
@@ -768,6 +854,14 @@ const shareEvent = (event) => {
 const moderateEvent = (event, action) => mutateEvent(event, action);
 const setStatus = (event, status) => mutateEvent(event, "status", { status });
 const submitUpdate = async () => {
+  if (
+    editForm.value.startDate &&
+    editForm.value.endDate &&
+    editForm.value.endDate < editForm.value.startDate
+  ) {
+    window.alert("End date cannot be before the start date");
+    return;
+  }
   if (
     await mutateEvent(
       events.value.find((event) => event._id === editingEvent.value),

@@ -143,19 +143,26 @@
                 <p
                   class="text-xs text-gray-500 dark:text-neutral-400 uppercase"
                 >
-                  Date
+                  Dates &amp; times
                 </p>
                 <p class="text-sm font-semibold text-gray-900 dark:text-white">
                   <Icon
                     name="mdi:calendar-month"
                     class="inline mr-1 text-[#13284b] dark:text-white"
                   />
+                  Starts:
+                  {{ formatEventDate(event?.startDate || event?.date) }}
+                </p>
+                <p class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
+                  <Icon
+                    name="mdi:calendar-end"
+                    class="inline mr-1 text-[#13284b] dark:text-white"
+                  />
+                  Ends:
                   {{
-                    new Date(event?.date).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })
+                    formatEventDate(
+                      event?.endDate || event?.startDate || event?.date,
+                    )
                   }}
                 </p>
                 <p
@@ -166,6 +173,7 @@
                     name="mdi:clock-outline"
                     class="mr-1 text-[#13284b] dark:text-white"
                   />
+                  Time:
                   {{ formatEventTimeRange(event?.startTime, event?.endTime) }}
                 </p>
               </div>
@@ -240,12 +248,10 @@
                       class="text-sm font-bold text-[#13284b] dark:text-white"
                     >
                       {{
-                        new Date(event?.date).toLocaleDateString("en-US", {
-                          weekday: "short",
-                          month: "long",
-                          day: "numeric",
-                          year: "numeric",
-                        })
+                        formatEventDateRange(
+                          event?.startDate || event?.date,
+                          event?.endDate || event?.startDate || event?.date,
+                        )
                       }}
                     </p>
                     <p
@@ -261,7 +267,7 @@
                 </div>
 
                 <div
-                  v-if="event?.date"
+                  v-if="event?.startDate || event?.date"
                   class="mb-6 rounded-2xl border border-gray-100 bg-gray-50/80 p-4 dark:border-neutral-800 dark:bg-neutral-800/40"
                 >
                   <p
@@ -274,7 +280,7 @@
                     Event countdown
                   </p>
                   <CountdownTimer
-                    :date="event.date"
+                    :date="event.startDate || event.date"
                     :start-time="event.startTime"
                     :end-date="event.endDate"
                     :end-time="event.endTime"
@@ -895,7 +901,11 @@
 <script setup>
 import useEventDetails from "~/composables/useEventDetails";
 import PaymentAlert from "~/components/Events/PaymentAlert.vue";
-import { formatEventTimeRange } from "@velora/shared/composables/useEventTime";
+import {
+  formatEventDate,
+  formatEventDateRange,
+  formatEventTimeRange,
+} from "@velora/shared/composables/useEventTime";
 
 const {
   event,
@@ -937,16 +947,12 @@ const config = useRuntimeConfig();
 const siteUrl = String(config.public.siteUrl || "https://happitwineventslimited.co.ke").replace(/\/$/, "");
 const eventLocation = computed(() => String(event.value?.location || "").trim());
 const eventDate = computed(() => {
-  const date = event.value?.startDate || event.value?.date;
-  if (!date) return "";
-  const parsedDate = new Date(date);
-  if (Number.isNaN(parsedDate.getTime())) return "";
-  return new Intl.DateTimeFormat("en-KE", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Africa/Nairobi",
-  }).format(parsedDate);
+  return formatEventDateRange(
+    event.value?.startDate || event.value?.date,
+    event.value?.endDate ||
+      event.value?.startDate ||
+      event.value?.date,
+  );
 });
 const eventTitle = computed(() => {
   const title = String(event.value?.title || "Event").trim();
