@@ -143,47 +143,6 @@
                 <p
                   class="text-xs text-gray-500 dark:text-neutral-400 uppercase"
                 >
-                  Dates &amp; times
-                </p>
-                <p class="text-sm font-semibold text-gray-900 dark:text-white">
-                  <Icon
-                    name="mdi:calendar-month"
-                    class="inline mr-1 text-[#13284b] dark:text-white"
-                  />
-                  Starts:
-                  {{ formatEventDate(event?.startDate || event?.date) }}
-                </p>
-                <p class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
-                  <Icon
-                    name="mdi:calendar-end"
-                    class="inline mr-1 text-[#13284b] dark:text-white"
-                  />
-                  Ends:
-                  {{
-                    formatEventDate(
-                      event?.endDate || event?.startDate || event?.date,
-                    )
-                  }}
-                </p>
-                <p
-                  v-if="formatEventTimeRange(event?.startTime, event?.endTime)"
-                  class="mt-1 text-xs font-medium text-gray-500 dark:text-neutral-400"
-                >
-                  <Icon
-                    name="mdi:clock-outline"
-                    class="mr-1 text-[#13284b] dark:text-white"
-                  />
-                  Time:
-                  {{ formatEventTimeRange(event?.startTime, event?.endTime) }}
-                </p>
-              </div>
-
-              <div
-                class="bg-white dark:bg-neutral-900 p-4 rounded-lg shadow-md dark:shadow-none"
-              >
-                <p
-                  class="text-xs text-gray-500 dark:text-neutral-400 uppercase"
-                >
                   Type
                 </p>
                 <p class="text-sm font-semibold text-gray-900 dark:text-white">
@@ -902,7 +861,6 @@
 import useEventDetails from "~/composables/useEventDetails";
 import PaymentAlert from "~/components/Events/PaymentAlert.vue";
 import {
-  formatEventDate,
   formatEventDateRange,
   formatEventTimeRange,
 } from "@velora/shared/composables/useEventTime";
