@@ -823,18 +823,37 @@ const {
 const route = useRoute();
 const config = useRuntimeConfig();
 const siteUrl = String(config.public.siteUrl || "https://happitwineventslimited.co.ke").replace(/\/$/, "");
-const eventTitle = computed(() =>
-  event.value?.title
-    ? `${event.value.title} | Happitwin Events`
-    : "Event | Happitwin Events",
-);
+const eventLocation = computed(() => String(event.value?.location || "").trim());
+const eventDate = computed(() => {
+  const date = event.value?.startDate || event.value?.date;
+  if (!date) return "";
+  const parsedDate = new Date(date);
+  if (Number.isNaN(parsedDate.getTime())) return "";
+  return new Intl.DateTimeFormat("en-KE", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Africa/Nairobi",
+  }).format(parsedDate);
+});
+const eventTitle = computed(() => {
+  const title = String(event.value?.title || "Event").trim();
+  return eventLocation.value ? `${title} in ${eventLocation.value}` : title;
+});
 const eventDescription = computed(() => {
-  const description = String(event.value?.description || "").replace(/\s+/g, " ").trim();
-  if (description) return description.slice(0, 160);
-  if (event.value?.location) {
-    return `Discover ${event.value.title || "this event"} in ${event.value.location} and book tickets on Happitwin Events.`;
-  }
-  return "Discover event details and book tickets on Happitwin Events.";
+  const eventName = String(event.value?.title || "Event").trim();
+  const details = [
+    eventLocation.value && `in ${eventLocation.value}`,
+    eventDate.value && `on ${eventDate.value}`,
+  ].filter(Boolean);
+  const summary = String(event.value?.description || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const context = [eventName, ...details].join(" ");
+  return `${context}${summary ? `. ${summary}` : ". Discover and book tickets on Happitwin Events."}`.slice(
+    0,
+    160,
+  );
 });
 const eventImage = computed(() => {
   const image = String(event.value?.image || "").trim();
