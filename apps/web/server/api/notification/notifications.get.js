@@ -20,6 +20,7 @@ export default defineEventHandler(async (event) => {
                   "booking_confirmed",
                   "new_event",
                   "payment_failed",
+                  "event_reminder",
                 ],
               },
             },

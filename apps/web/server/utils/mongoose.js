@@ -2,8 +2,8 @@ import mongoose from "mongoose";
 
 let isConnected = false; // track the connection status
 
-const connectDB = async () => {
-  const config = useRuntimeConfig();
+const connectDB = async (runtimeConfig) => {
+  const config = runtimeConfig || useRuntimeConfig();
   const mongoUrl = config.mongoUrl?.trim();
 
   if (!mongoUrl) {

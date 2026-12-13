@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import connectDB from "~~/server/utils/mongoose.js";
 import { Event } from "~~/server/models/Events.js";
+import { EventReminder } from "~~/server/models/EventReminder.js";
 import { User } from "~~/server/models/User.js";
 import { requireAuth } from "~~/server/utils/requireAuth.js";
 
@@ -33,6 +34,13 @@ export default defineEventHandler(async (event) => {
     ? [...user.favoriteEvents, eventId]
     : user.favoriteEvents.filter((id) => String(id) !== String(eventId));
   await user.save();
+
+  if (!saved) {
+    await EventReminder.updateMany(
+      { user: user._id, event: eventId, status: { $in: ["pending", "processing"] } },
+      { $set: { status: "cancelled", processingAt: null } },
+    );
+  }
 
   const favorites = await Event.find({ _id: { $in: user.favoriteEvents } })
     .sort({ date: 1 })

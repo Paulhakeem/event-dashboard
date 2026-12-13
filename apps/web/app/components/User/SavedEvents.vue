@@ -8,7 +8,7 @@
           Saved Events
         </h2>
         <p class="text-sm text-gray-500 dark:text-gray-400">
-          Keep the events you are considering close at hand.
+          Save events and get an email and dashboard reminder one hour before they start.
         </p>
       </div>
       <NuxtLink
@@ -70,6 +70,33 @@
           <p class="text-sm text-gray-500">
             {{ formatDate(event.date) }} · {{ event.location }}
           </p>
+          <button
+            v-if="canFavorite"
+            type="button"
+            :disabled="
+              remindersLoading ||
+              !!reminderLoading[event._id] ||
+              !!reminderLoadError ||
+              isReminderFinished(event._id)
+            "
+            :aria-pressed="isReminderEnabled(event._id)"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-70"
+            :class="
+              isReminderEnabled(event._id)
+                ? 'border-amber-300 bg-amber-50 text-[#13284b] dark:border-amber-400/40 dark:bg-amber-400/10 dark:text-amber-200'
+                : 'border-gray-200 bg-white text-gray-700 hover:border-amber-300 hover:bg-amber-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:border-amber-400/40'
+            "
+            @click="toggleReminder(event)"
+          >
+            <Icon
+              :name="
+                reminderIcon(event._id)
+              "
+              class="text-lg"
+              aria-hidden="true"
+            />
+            {{ reminderLabel(event._id) }}
+          </button>
           <NuxtLink
             :to="`/events/${event._id}`"
             class="block rounded-xl bg-[#13284b] px-4 py-2 text-center text-sm font-semibold text-white"
@@ -78,17 +105,131 @@
         </div>
       </article>
     </div>
+    <div
+      v-if="reminderError"
+      class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300"
+      role="alert"
+    >
+      {{ reminderError }}
+    </div>
   </section>
 </template>
 
 <script setup>
 const { favorites, loading, error, toggleFavorite } = useFavorites();
-const { user } = useAuth();
+const { user, token } = useAuth();
 const canFavorite = computed(() => user.value?.role === "user");
+const reminders = ref({});
+const remindersLoading = ref(true);
+const reminderLoading = ref({});
+const reminderError = ref("");
+const reminderLoadError = ref("");
+
+const loadReminders = async () => {
+  if (!user.value || !token.value) {
+    remindersLoading.value = false;
+    return;
+  }
+  try {
+    const response = await $fetch("/api/users/event-reminders", {
+      headers: { Authorization: `Bearer ${token.value}` },
+    });
+    reminders.value = Object.fromEntries(
+      (response?.reminders || []).map((reminder) => [
+        String(reminder.eventId),
+        reminder,
+      ]),
+    );
+  } catch (err) {
+    reminderLoadError.value =
+      err?.data?.statusMessage ||
+      err?.message ||
+      "Unable to load event reminders.";
+    reminderError.value = reminderLoadError.value;
+  } finally {
+    remindersLoading.value = false;
+  }
+};
+
+const reminderFor = (eventId) => reminders.value[String(eventId)];
+const isReminderEnabled = (eventId) =>
+  ["pending", "processing"].includes(reminderFor(eventId)?.status);
+const isReminderFinished = (eventId) =>
+  ["sent", "failed"].includes(reminderFor(eventId)?.status);
+const reminderLabel = (eventId) => {
+  if (remindersLoading.value) return "Loading reminder settings...";
+  const status = reminderFor(eventId)?.status;
+  if (status === "pending" || status === "processing") {
+    return "Reminder on · 1 hour before";
+  }
+  if (status === "sent") return "Reminder sent";
+  if (status === "failed") {
+    const reminder = reminderFor(eventId);
+    if (reminder?.inAppSentAt && !reminder?.emailSentAt) {
+      return "Dashboard reminder sent · email failed";
+    }
+    if (reminder?.emailSentAt && !reminder?.inAppSentAt) {
+      return "Email sent · dashboard reminder failed";
+    }
+    return "Reminder delivery failed";
+  }
+  return "Remind me · 1 hour before";
+};
+const reminderIcon = (eventId) =>
+  isReminderEnabled(eventId) || isReminderFinished(eventId)
+    ? "mdi:bell-check-outline"
+    : "mdi:bell-plus-outline";
+
+const toggleReminder = async (event) => {
+  const eventId = String(event._id);
+  if (
+    remindersLoading.value ||
+    reminderLoading.value[eventId] ||
+    reminderLoadError.value ||
+    isReminderFinished(eventId)
+  ) {
+    return;
+  }
+
+  reminderLoading.value = { ...reminderLoading.value, [eventId]: true };
+  reminderError.value = "";
+  try {
+    const response = await $fetch("/api/users/event-reminders", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token.value}` },
+      body: {
+        eventId,
+        enabled: !isReminderEnabled(eventId),
+      },
+    });
+    if (response.enabled) {
+      reminders.value = {
+        ...reminders.value,
+        [eventId]: response.reminder,
+      };
+    } else {
+      const updatedReminders = { ...reminders.value };
+      delete updatedReminders[eventId];
+      reminders.value = updatedReminders;
+    }
+  } catch (err) {
+    reminderError.value =
+      err?.data?.statusMessage ||
+      err?.message ||
+      "Unable to update this event reminder.";
+  } finally {
+    const updatedLoading = { ...reminderLoading.value };
+    delete updatedLoading[eventId];
+    reminderLoading.value = updatedLoading;
+  }
+};
+
 const formatDate = (date) =>
   new Date(date).toLocaleDateString("en-KE", {
     day: "numeric",
     month: "short",
     year: "numeric",
   });
+
+onMounted(loadReminders);
 </script>

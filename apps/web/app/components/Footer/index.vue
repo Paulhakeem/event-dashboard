@@ -138,7 +138,7 @@ const year = new Date().getFullYear();
 const email = ref("");
 
 const socials = [
-  { name: "Instagram", icon: "mdi:instagram", href: "https://instagram.com/happitwineventsltd" },
+  { name: "Instagram", icon: "mdi:instagram", href: "https://www.instagram.com/happitwinltd?lqvp=cjd2ejBzejA4dnNq&utm_source=qr" },
   { name: "WhatsApp", icon: "ic:baseline-whatsapp", href: "https://wa.me/254759732432" },
   { name: "Email", icon: "material-symbols:mail-outline", href: "mailto:support@happitwineventsltd.co.ke" },
 ];

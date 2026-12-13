@@ -34,6 +34,8 @@ Create a `.env` file inside `apps/web/`, `apps/admin/`, and `apps/organiser/` wi
 
 Set `PAYHERO_USERNAME`, `PAYHERO_PASSWORD`, and `PAYHERO_CHANNEL_ID` in the `apps/web` environment. The web app serves the booking payment API and sets `APP_URL` to its public HTTPS base URL in production. PayHero sends payment callbacks to `/api/booking/payhero-callback`; it cannot reach a localhost callback from its servers, so use a public HTTPS tunnel for end-to-end callback testing. While a payment is pending, verification also checks PayHero's transaction-status endpoint. If confirmation is delayed, the booking page lets the attendee recheck the same payment rather than starting another one. Booking confirmation emails with ticket PDF attachments require `SMTP_HOST`, `SMTP_PORT`, `EMAIL_USERNAME`, and `EMAIL_PASSWORD` in the web app environment. Delivery status is saved on the booking, and a later verification retry resends only emails that were not successfully delivered. Admin notifications are sent to all admin accounts with an email address. The web booking page defaults to the local `/api/booking/stkpush` and `/api/booking/verify` routes, with `STKPUSH_API` and `VERIFY_API` available as overrides. The admin app does not serve booking payment endpoints.
 
+Users can opt into a saved-event reminder from the user dashboard. Reminders are sent by email and as an in-app notification one hour before the event starts. The reminder scheduler runs inside the persistent web Nitro server, so production deployments must keep that process running (the PM2 web app is configured as a single instance). Email delivery uses the web app's SMTP settings; failed reminder deliveries are retried up to five times.
+
 ## Development
 
 Run all apps in parallel:
