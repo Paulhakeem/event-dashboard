@@ -9,6 +9,8 @@ const totalBookingSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    eventUpdatesOptIn: { type: Boolean, default: false },
+    eventUpdatesSubscriptionProcessedAt: { type: Date, default: null },
     // user who made the booking (optional for guest bookings)
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,

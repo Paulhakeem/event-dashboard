@@ -5,6 +5,7 @@ import formidable from "formidable";
 import { v2 as cloudinary } from "cloudinary";
 import fs from "fs";
 import { assertValidImage } from "../../utils/imageUpload.js";
+import { enqueueEventAnnouncement } from "../../utils/eventAnnouncements.js";
 
 export default defineEventHandler(async (event) => {
   await connectDB();
@@ -178,6 +179,9 @@ export default defineEventHandler(async (event) => {
   const shareUrl = `${baseUrl}/events/${newEvent._id}`;
   newEvent.shareUrl = shareUrl;
   await newEvent.save();
+  if (["upcoming", "ongoing", "live"].includes(newEvent.status)) {
+    await enqueueEventAnnouncement(newEvent._id);
+  }
 
   return {
     message: "Event created successfully",

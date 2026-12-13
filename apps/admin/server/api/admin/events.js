@@ -6,6 +6,7 @@ import { Notification } from "~~/server/models/Notification";
 import { Ticket } from "~~/server/models/Ticket";
 import { PendingPayment } from "~~/server/models/PendingPayment";
 import { getEventTicketMetrics } from "~~/server/utils/getEventTicketMetrics.js";
+import { enqueueEventAnnouncement } from "~~/server/utils/eventAnnouncements.js";
 
 const requireAdmin = (event) => {
   const header = getHeader(event, "authorization");
@@ -251,6 +252,13 @@ export default defineEventHandler(async (event) => {
     new: true,
     runValidators: true,
   }).populate("createdBy", "firstName lastName email");
+
+  if (
+    ["upcoming", "ongoing", "live"].includes(updatedEvent.status) &&
+    (isApproved || Object.prototype.hasOwnProperty.call(update, "status"))
+  ) {
+    await enqueueEventAnnouncement(updatedEvent._id);
+  }
 
   if (action === "approve" || action === "reject") {
     await Notification.create({

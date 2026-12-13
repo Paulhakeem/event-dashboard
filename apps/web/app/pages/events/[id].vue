@@ -619,6 +619,17 @@
                       Log in
                     </NuxtLink>
                   </p>
+
+                  <label class="mt-4 flex items-start gap-2 text-sm text-gray-600 dark:text-neutral-300">
+                    <input
+                      v-model="eventUpdatesOptIn"
+                      type="checkbox"
+                      class="mt-1 accent-[#13284b]"
+                    />
+                    <span>
+                      Email me about new events and announcements. You can unsubscribe at any time.
+                    </span>
+                  </label>
                 </div>
 
                 <div class="mb-6">
@@ -897,6 +908,7 @@ const {
   firstName,
   lastName,
   email,
+  eventUpdatesOptIn,
   attendees,
   isCouplesTicket,
   priceOf,

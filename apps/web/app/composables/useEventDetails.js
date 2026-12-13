@@ -46,6 +46,7 @@ export default function useEventDetails() {
   const firstName = ref("");
   const lastName = ref("");
   const email = ref("");
+  const eventUpdatesOptIn = ref(false);
   const ticketSelections = ref([]);
   const attendees = ref([]);
 
@@ -305,6 +306,7 @@ export default function useEventDetails() {
       firstName: firstName.value,
       lastName: lastName.value,
       email: email.value,
+      eventUpdatesOptIn: eventUpdatesOptIn.value,
       attendees: attendees.value.map((attendee) => ({
         ticketType: attendee.ticketType,
         attendeeName: attendee.isBuyer
@@ -329,6 +331,7 @@ export default function useEventDetails() {
     firstName,
     lastName,
     email,
+    eventUpdatesOptIn,
     ticketSelections,
     attendees,
     isCouplesTicket,

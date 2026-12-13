@@ -4,6 +4,7 @@ import { TotalBooking } from "~~/server/models/totalBooking";
 import { User } from "~~/server/models/User";
 import { Event } from "~~/server/models/Events";
 import { PendingPayment } from "~~/server/models/PendingPayment";
+import { subscribeToEventUpdates } from "~~/server/utils/newsletter.js";
 import nodemailer from "nodemailer";
 import { Ticket } from "~~/server/models/Ticket";
 import { generateTicketCode } from "~~/server/utils/generateTicketCode";
@@ -686,6 +687,30 @@ export default defineEventHandler(async (event) => {
   /* ── PREVENT DUPLICATE BOOKINGS ───────────────────────────── */
   const existingBooking = await TotalBooking.findOne({ reference });
   if (existingBooking) {
+    if (pending.eventUpdatesOptIn && !existingBooking.eventUpdatesOptIn) {
+      existingBooking.eventUpdatesOptIn = true;
+      await TotalBooking.updateOne(
+        { _id: existingBooking._id, eventUpdatesOptIn: { $ne: true } },
+        { $set: { eventUpdatesOptIn: true } },
+      );
+    }
+    if (
+      existingBooking.eventUpdatesOptIn &&
+      !existingBooking.eventUpdatesSubscriptionProcessedAt
+    ) {
+      await subscribeToEventUpdates(existingBooking.userEmail, "ticket_buyer");
+      const processedAt = new Date();
+      await TotalBooking.updateOne(
+        {
+          _id: existingBooking._id,
+          eventUpdatesOptIn: true,
+          eventUpdatesSubscriptionProcessedAt: null,
+        },
+        { $set: { eventUpdatesSubscriptionProcessedAt: processedAt } },
+      );
+      existingBooking.eventUpdatesSubscriptionProcessedAt = processedAt;
+    }
+
     let savedTickets = await Ticket.find({
       bookingId: existingBooking._id,
     }).sort({ createdAt: 1 });
@@ -992,6 +1017,7 @@ export default defineEventHandler(async (event) => {
   const booking = await TotalBooking.create({
     eventName: eventData.title,
     userEmail: userData.email,
+    eventUpdatesOptIn: pending.eventUpdatesOptIn === true,
     reference,
     status: "success",
     ticketType: ticketLines.map((line) => line.ticketType).join(", "),
@@ -1004,6 +1030,16 @@ export default defineEventHandler(async (event) => {
     createdBy: userData._id || null,
     organiserId: eventData.createdBy,
   });
+
+  if (booking.eventUpdatesOptIn) {
+    await subscribeToEventUpdates(booking.userEmail, "ticket_buyer");
+    const processedAt = new Date();
+    await TotalBooking.updateOne(
+      { _id: booking._id, eventUpdatesSubscriptionProcessedAt: null },
+      { $set: { eventUpdatesSubscriptionProcessedAt: processedAt } },
+    );
+    booking.eventUpdatesSubscriptionProcessedAt = processedAt;
+  }
 
   /* ── GENERATE ONE UNIQUELY SCANNABLE TICKET PER ATTENDEE ───── */
   const tickets = [];

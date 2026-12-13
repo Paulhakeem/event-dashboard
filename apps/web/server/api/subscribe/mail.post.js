@@ -1,21 +1,22 @@
-// export default defineEventHandler(async (event) => {
-//   const body = await readBody(event);
-//   const email = (body.email || "").trim();
+import connectDB from "../../utils/mongoose.js";
+import { subscribeToEventUpdates } from "../../utils/newsletter.js";
 
-//     if (!email || !email.includes("@")) throw createError({ statusCode: 400, message: "Valid email is required" });
+export default defineEventHandler(async (event) => {
+  const body = await readBody(event);
+  const email = String(body?.email || "").trim().toLowerCase();
 
-//     // verify email before subscribing
-//     try {
-//       const response = await $fetch("https://api.mailgun.net/v3/address/validate", {
-//         method: "GET",
-//         headers: {
-//           Authorization: `Basic ${Buffer.from(`api:${process.env.MAILGUN_API_KEY}`).toString("base64")}`,
-//         },
-//         params: { address: email },
-//       });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: "Enter a valid email address.",
+    });
+  }
 
-//         if (!response.is_valid) {
-//             throw createError({ statusCode: 400, message: "Invalid email address" });
-//         }
+  await connectDB();
+  await subscribeToEventUpdates(email, "newsletter");
 
-//     })
+  return {
+    success: true,
+    message: "You are subscribed to new event announcements.",
+  };
+});

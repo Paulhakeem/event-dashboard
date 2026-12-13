@@ -15,6 +15,7 @@ const pendingPaymentSchema = new mongoose.Schema(
     firstName: { type: String },
     lastName: { type: String },
     userEmail: { type: String, required: true },
+    eventUpdatesOptIn: { type: Boolean, default: false },
     phone: { type: String, required: true },
     eventId: {
       type: mongoose.Schema.Types.ObjectId,

@@ -36,6 +36,8 @@ Set `PAYHERO_USERNAME`, `PAYHERO_PASSWORD`, and `PAYHERO_CHANNEL_ID` in the `app
 
 Users can opt into a saved-event reminder from the user dashboard. Reminders are sent by email and as an in-app notification one hour before the event starts. The reminder scheduler runs inside the persistent web Nitro server, so production deployments must keep that process running (the PM2 web app is configured as a single instance). Email delivery uses the web app's SMTP settings; failed reminder deliveries are retried up to five times.
 
+Newsletter signups and ticket buyers who explicitly opt in receive emails when new events are published. Ticket buyer subscriptions are activated only after a successful booking; existing buyers are not subscribed retroactively. Announcement emails include an unsubscribe link. The web Nitro process queues and sends announcements using `SMTP_HOST`, `SMTP_PORT`, `EMAIL_USERNAME`, and `EMAIL_PASSWORD`, and should remain running for delivery and retries.
+
 ## Development
 
 Run all apps in parallel:

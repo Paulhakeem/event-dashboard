@@ -4,6 +4,7 @@ import { Ticket } from "../../models/Ticket.js";
 import connectDB from "../../utils/mongoose.js";
 import { markPastEventsCompleted } from "../../utils/eventStatus.js";
 import { requireAuth } from "../../utils/requireAuth.js";
+import { enqueueEventAnnouncement } from "../../utils/eventAnnouncements.js";
 
 export default defineEventHandler(async (event) => {
   const { id } = event.context.params;
@@ -152,6 +153,13 @@ export default defineEventHandler(async (event) => {
           statusCode: 404,
           statusMessage: "Event not found",
         });
+      }
+
+      if (
+        ["upcoming", "ongoing", "live"].includes(updatedEvent.status) &&
+        (Object.prototype.hasOwnProperty.call(body, "status") || isApproved)
+      ) {
+        await enqueueEventAnnouncement(updatedEvent._id);
       }
 
       // Create notification for organiser if event is approved

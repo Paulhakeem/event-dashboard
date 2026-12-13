@@ -370,6 +370,7 @@ export default defineEventHandler(async (event) => {
     firstName,
     lastName,
     userEmail,
+    eventUpdatesOptIn: body.eventUpdatesOptIn === true,
     phone: normalizedPhone,
     eventId: eventData._id,
     eventName: eventData.title,

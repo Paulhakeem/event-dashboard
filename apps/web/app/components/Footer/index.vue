@@ -15,8 +15,7 @@
             Never miss an event
           </h3>
           <p class="mt-2 text-sm leading-6 text-white/70">
-            Subscribe for early access, exclusive offers, and updates delivered
-            straight to your inbox.
+            Get new event announcements delivered straight to your inbox.
           </p>
         </div>
         <form
@@ -28,6 +27,7 @@
             id="footer-email"
             v-model="email"
             type="email"
+            required
             placeholder="your@email.com"
             class="w-full min-w-0 flex-1 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm text-white placeholder-white/50 outline-none transition focus:border-amber-300 focus:ring-2 focus:ring-amber-300/40"
           />
@@ -36,9 +36,15 @@
             class="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-300 px-5 py-3 text-sm font-bold text-[#101d3a] shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-amber-200 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#081226] sm:w-auto"
           >
             <Icon name="material-symbols:send-rounded" class="text-lg" />
-            Subscribe
+            {{ submitting ? "Subscribing..." : "Subscribe" }}
           </button>
         </form>
+        <p v-if="subscribeMessage" class="mt-3 text-sm text-green-200" role="status">
+          {{ subscribeMessage }}
+        </p>
+        <p v-if="subscribeError" class="mt-3 text-sm text-red-200" role="alert">
+          {{ subscribeError }}
+        </p>
       </div>
 
       <!-- Main grid -->
@@ -136,6 +142,9 @@ import logo from "~/assets/logo/happitwin.png";
 
 const year = new Date().getFullYear();
 const email = ref("");
+const submitting = ref(false);
+const subscribeMessage = ref("");
+const subscribeError = ref("");
 
 const socials = [
   { name: "Instagram", icon: "mdi:instagram", href: "https://www.instagram.com/happitwinltd?lqvp=cjd2ejBzejA4dnNq&utm_source=qr" },
@@ -177,7 +186,23 @@ const legal = [
   { name: "Contact", path: "/contacts" },
 ];
 
-const handleSubscribe = () => {
-  email.value = "";
+const handleSubscribe = async () => {
+  if (submitting.value) return;
+  subscribeMessage.value = "";
+  subscribeError.value = "";
+  submitting.value = true;
+  try {
+    const response = await $fetch("/api/subscribe/mail", {
+      method: "POST",
+      body: { email: email.value },
+    });
+    subscribeMessage.value = response.message;
+    email.value = "";
+  } catch (error) {
+    subscribeError.value =
+      error?.data?.statusMessage || "Unable to subscribe right now. Please try again.";
+  } finally {
+    submitting.value = false;
+  }
 };
 </script>

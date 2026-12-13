@@ -4,7 +4,6 @@
     <!-- Background Decorations -->
     <div class="absolute inset-0 opacity-10">
       <div class="absolute top-0 right-0 w-72 h-72 bg-[#13284b] rounded-full blur-3xl"></div>
-      <div class="absolute bottom-0 left-0 w-96 h-96 bg-amber-500 rounded-full blur-3xl"></div>
     </div>
 
     <!-- Content -->
@@ -20,7 +19,7 @@
               Never Miss an Event
             </h2>
             <p class="text-lg text-gray-300 leading-relaxed">
-              Subscribe to our newsletter and get notified about upcoming events, special offers, and exclusive deals delivered right to your inbox.
+              Subscribe to get new event announcements delivered straight to your inbox.
             </p>
           </div>
 
@@ -32,11 +31,11 @@
             </div>
             <div class="flex items-center gap-3">
               <Icon name="mdi:check-circle" class="text-[#13284b] text-xl flex-shrink-0" />
-              <span class="text-gray-300">Early access to bookings</span>
+              <span class="text-gray-300">Event details and booking links</span>
             </div>
             <div class="flex items-center gap-3">
               <Icon name="mdi:check-circle" class="text-[#13284b] text-xl flex-shrink-0" />
-              <span class="text-gray-300">Special discounts & offers</span>
+              <span class="text-gray-300">Unsubscribe anytime</span>
             </div>
           </div>
         </div>
@@ -52,6 +51,7 @@
               <input
                 type="email"
                 v-model="email"
+                required
                 placeholder="your@email.com"
                 class="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-gray-400 dark:placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#13284b] focus:border-transparent transition"
               />
@@ -95,12 +95,14 @@
 const email = ref("");
 const error = ref("");
 const success = ref("");
+const submitting = ref(false);
 
 const validateEmail = (email) => {
   const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return re.test(String(email).toLowerCase());
 };
-const handleSubscribe = () => {
+const handleSubscribe = async () => {
+  if (submitting.value) return;
   error.value = "";
   success.value = "";
 
@@ -109,8 +111,19 @@ const handleSubscribe = () => {
     return;
   }
 
-  // Simulate successful subscription
-  success.value = "Thank you for subscribing!";
-  email.value = "";
+  submitting.value = true;
+  try {
+    const response = await $fetch("/api/subscribe/mail", {
+      method: "POST",
+      body: { email: email.value },
+    });
+    success.value = response.message;
+    email.value = "";
+  } catch (err) {
+    error.value =
+      err?.data?.statusMessage || "Unable to subscribe right now. Please try again.";
+  } finally {
+    submitting.value = false;
+  }
 };
 </script>

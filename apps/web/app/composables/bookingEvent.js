@@ -240,6 +240,7 @@ export default function useEventBooking() {
           firstName: bookingContact.value.firstName,
           lastName: bookingContact.value.lastName,
           email: bookingContact.value.email,
+          eventUpdatesOptIn: Boolean(contact.eventUpdatesOptIn),
           attendees: contact.attendees,
         },
       });
