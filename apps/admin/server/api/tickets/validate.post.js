@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import connectDB from "../../utils/mongoose.js";
 import { Ticket } from "../../models/Ticket.js";
 import { Event, getEventStartEnd } from "../../models/Events.js";
@@ -26,15 +27,15 @@ const resolveHolderName = (ticket) => {
 
 export default defineEventHandler(async (event) => {
   const scanner = await requireAuth(event);
-  if (!scanner || !["admin", "organiser"].includes(scanner.role)) {
+  if (!scanner || scanner.role !== "admin") {
     throw createError({
       statusCode: 403,
-      statusMessage: "Staff access required",
+      statusMessage: "Admin access required",
     });
   }
   const body = await readBody(event);
   const ticketCode = extractTicketCode(body?.ticketCode);
-  const eventId = String(body?.eventId || "").trim();
+  const eventId = body?.eventId;
 
   await connectDB();
 
@@ -44,16 +45,25 @@ export default defineEventHandler(async (event) => {
       statusMessage: "Ticket code is required",
     });
   }
-
-  const existingTicket = await Ticket.findOne({ ticketCode });
-  if (!existingTicket) {
-    throw createError({ statusCode: 404, statusMessage: "Invalid ticket" });
+  if (!mongoose.isValidObjectId(eventId)) {
+    throw createError({ statusCode: 400, statusMessage: "Invalid event id" });
   }
 
-  if (eventId && String(existingTicket.eventId) !== eventId) {
+  const ticketEvent = await Event.findById(eventId)
+    .select("title date startDate endDate startTime endTime")
+    .lean();
+  if (!ticketEvent) {
+    throw createError({ statusCode: 404, statusMessage: "Event not found" });
+  }
+
+  const existingTicket = await Ticket.findOne({
+    ticketCode,
+    eventId: ticketEvent._id,
+  });
+  if (!existingTicket) {
     throw createError({
-      statusCode: 400,
-      statusMessage: "Ticket does not belong to the selected event",
+      statusCode: 404,
+      statusMessage: "Invalid ticket for the selected event",
     });
   }
 
@@ -73,10 +83,7 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const ticketEvent = await Event.findById(existingTicket.eventId)
-    .select("date startDate endDate startTime endTime")
-    .lean();
-  const eventWindow = getEventStartEnd(ticketEvent || {});
+  const eventWindow = getEventStartEnd(ticketEvent);
   if (!eventWindow || eventWindow.end < new Date()) {
     await Ticket.updateOne(
       { _id: existingTicket._id, status: "active" },
@@ -90,7 +97,8 @@ export default defineEventHandler(async (event) => {
 
   const ticket = await Ticket.findOneAndUpdate(
     {
-      ticketCode,
+      _id: existingTicket._id,
+      eventId: ticketEvent._id,
       used: false,
       status: "active",
       $expr: {
@@ -137,7 +145,7 @@ export default defineEventHandler(async (event) => {
     ticket: {
       ticketCode: ticket.ticketCode,
       userName: resolveHolderName(ticket),
-      eventName: ticket.eventName,
+      eventName: ticket.eventName || ticketEvent.title,
       ticketType: ticket.ticketType,
       quantity: ticket.quantity || 1,
       usedQuantity: ticket.usedQuantity || 0,

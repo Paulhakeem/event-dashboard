@@ -365,6 +365,8 @@
 
           <dl
             v-if="result.ticket"
+            ref="ticketDetailsRef"
+            tabindex="-1"
             class="mt-5 grid w-full max-w-sm grid-cols-1 gap-2 rounded-xl border border-emerald-200 bg-white p-3 text-left text-sm"
           >
             <div class="flex items-start justify-between gap-3">
@@ -421,6 +423,55 @@
         </div>
       </section>
     </div>
+
+    <Transition
+      enter-active-class="transition duration-200 ease-out"
+      enter-from-class="scale-95 opacity-0"
+      enter-to-class="scale-100 opacity-100"
+      leave-active-class="transition duration-150 ease-in"
+      leave-from-class="scale-100 opacity-100"
+      leave-to-class="scale-95 opacity-0"
+    >
+      <div
+        v-if="successPopupOpen"
+        class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-950/60 p-4"
+        role="presentation"
+        @click.self="successPopupOpen = false"
+      >
+        <section
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="scan-success-title"
+          class="relative w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl"
+        >
+          <button
+            type="button"
+            aria-label="Close success message"
+            class="absolute right-3 top-3 rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+            @click="successPopupOpen = false"
+          >
+            <Icon name="material-symbols:close-rounded" class="text-xl" />
+          </button>
+          <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <Icon name="material-symbols:check-circle-rounded" class="text-3xl" />
+          </span>
+          <h2 id="scan-success-title" class="mt-4 text-xl font-bold text-gray-900">
+            Ticket scanned successfully
+          </h2>
+          <p class="mt-2 text-sm text-gray-600">
+            {{ result.ticket?.userName || "Guest" }} · {{ result.ticket?.eventName || "Event" }}
+          </p>
+          <button
+            type="button"
+            class="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800"
+            @click="viewTicketDetails"
+          >
+            View ticket details
+            <Icon name="material-symbols:arrow-downward-rounded" />
+          </button>
+        </section>
+      </div>
+    </Transition>
   </section>
 </template>
 
@@ -450,9 +501,25 @@ const {
 
 const eventPickerRef = ref(null);
 const eventPickerOpen = ref(false);
+const successPopupOpen = ref(false);
+const ticketDetailsRef = ref(null);
 const eventPickerDisabled = computed(
   () => starting.value || scanning.value || processing.value,
 );
+
+watch(
+  () => result.value.status,
+  (status) => {
+    successPopupOpen.value = status === "success" && Boolean(result.value.ticket);
+  },
+);
+
+const viewTicketDetails = async () => {
+  successPopupOpen.value = false;
+  await nextTick();
+  ticketDetailsRef.value?.scrollIntoView({ behavior: "smooth", block: "center" });
+  ticketDetailsRef.value?.focus({ preventScroll: true });
+};
 
 const toggleEventPicker = () => {
   if (eventPickerDisabled.value) return;
@@ -509,7 +576,10 @@ const handleClickOutside = (event) => {
 };
 
 const handleEscape = (event) => {
-  if (event.key === "Escape") eventPickerOpen.value = false;
+  if (event.key === "Escape") {
+    eventPickerOpen.value = false;
+    successPopupOpen.value = false;
+  }
 };
 
 onMounted(() => {

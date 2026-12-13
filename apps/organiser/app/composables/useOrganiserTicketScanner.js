@@ -221,10 +221,13 @@ export default function useOrganiserTicketScanner() {
         headers: { Authorization: `Bearer ${token.value}` },
         body: { ticketCode, eventId: selectedEventId.value },
       });
+      if (!response?.ticket) {
+        throw new Error("Ticket validation returned no ticket details.");
+      }
       result.value = {
         status: "success",
-        code: response?.ticket?.ticketCode || ticketCode,
-        ticket: response?.ticket || null,
+        code: response.ticket.ticketCode || ticketCode,
+        ticket: response.ticket,
         message: response?.message || "Ticket is valid. Entry allowed.",
       };
       await loadEvents();

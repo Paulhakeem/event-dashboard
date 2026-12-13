@@ -321,10 +321,13 @@ export default function useTicketScanner() {
         headers: { Authorization: `Bearer ${token.value}` },
         body: { ticketCode: code, eventId: selectedEventId.value },
       });
+      if (!response?.ticket) {
+        throw new Error("Ticket validation returned no ticket details.");
+      }
       result.value = {
         status: "success",
-        code: response?.ticket?.ticketCode || code,
-        ticket: response?.ticket || null,
+        code: response.ticket.ticketCode || code,
+        ticket: response.ticket,
         message: response?.message || "Ticket is valid. Entry allowed.",
       };
     } catch (error) {
