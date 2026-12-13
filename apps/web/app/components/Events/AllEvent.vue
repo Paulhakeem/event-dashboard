@@ -14,13 +14,8 @@
       <!-- Filters -->
       <div class="mb-8">
         <div
-          class="relative isolate mb-5 overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white via-white to-amber-50/80 p-5 shadow-[0_24px_70px_-35px_rgba(19,40,75,0.35)] dark:border-neutral-700 dark:from-neutral-900 dark:via-neutral-900 dark:to-[#13284b]/40 sm:p-7"
+          class="relative isolate mb-5 overflow-hidden rounded-3xl border border-white/80 bg-white p-5 shadow-[0_24px_70px_-35px_rgba(19,40,75,0.35)] dark:border-neutral-700 dark:bg-neutral-900 sm:p-7"
         >
-          <div
-            class="pointer-events-none absolute -right-16 -top-24 -z-10 h-64 w-64 rounded-full bg-amber-200/40 blur-3xl dark:bg-amber-300/10"
-            aria-hidden="true"
-          ></div>
-
           <div
             class="mb-6 flex flex-col gap-4 border-b border-[#13284b]/10 pb-5 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between"
           >
@@ -45,7 +40,7 @@
               </div>
             </div>
             <span
-              class="inline-flex w-fit items-center gap-2 rounded-full border border-[#13284b]/10 bg-white/80 px-3.5 py-2 text-sm font-semibold text-[#13284b] shadow-sm dark:border-white/10 dark:bg-neutral-800/80 dark:text-neutral-100"
+              class="inline-flex w-fit items-center gap-2 px-1 py-2 text-sm font-semibold text-[#13284b] dark:text-neutral-100"
               aria-live="polite"
             >
               <span
