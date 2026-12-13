@@ -26,7 +26,7 @@ useHead({
     >
       <!-- Gradient Overlay -->
       <div
-        class="absolute inset-0 bg-linear-to-r from-black/70 via-black/60 to-transparent"
+        class="absolute inset-0 bg-linear-to-r from-black/80 via-black/65 to-black/25"
       ></div>
 
       <!-- Content -->
@@ -97,10 +97,10 @@ useHead({
           <!-- Right Visual Element -->
           <div class="hidden md:flex justify-center">
             <div
-              class="relative flex h-96 w-80 items-center justify-center rounded-3xl border border-amber-300/30 bg-linear-to-br from-[#13284b]/60 to-amber-500/20 backdrop-blur-sm"
+              class="relative flex h-96 w-80 items-center justify-center rounded-3xl border border-amber-300/30 bg-[#13284b]/55 backdrop-blur-sm"
             >
               <div
-                class="absolute inset-0 rounded-3xl bg-linear-to-br from-amber-300/10 to-transparent"
+                class="absolute inset-0 rounded-3xl bg-amber-300/5"
               ></div>
               <Icon
                 name="mdi:ticket-percent"
@@ -121,9 +121,7 @@ useHead({
       <events-event-page />
 
       <!-- Newsletter Section -->
-      <section
-        class="bg-linear-to-r from-[#101d3a] via-[#172b50] to-[#213c35]"
-      >
+      <section class="bg-[#101d3a]">
         <subscribe />
       </section>
     </main>
