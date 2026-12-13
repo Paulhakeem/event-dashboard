@@ -13,46 +13,166 @@
 
       <!-- Filters -->
       <div class="mb-8">
-        <div class="flex flex-wrap justify-center gap-2 mb-4">
-          <button
-            v-for="tab in statusTabs"
-            :key="tab.key"
-            @click="activeTab = tab.key"
-            :class="[
-              'px-4 py-2 rounded-full text-sm font-semibold transition duration-200',
-              activeTab === tab.key
-                ? 'bg-[#13284b] text-white shadow-md'
-                : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:border-neutral-700',
-            ]"
+        <div
+          class="relative isolate mb-5 overflow-hidden rounded-3xl border border-white/80 bg-gradient-to-br from-white via-white to-amber-50/80 p-5 shadow-[0_24px_70px_-35px_rgba(19,40,75,0.35)] dark:border-neutral-700 dark:from-neutral-900 dark:via-neutral-900 dark:to-[#13284b]/40 sm:p-7"
+        >
+          <div
+            class="pointer-events-none absolute -right-16 -top-24 -z-10 h-64 w-64 rounded-full bg-amber-200/40 blur-3xl dark:bg-amber-300/10"
+            aria-hidden="true"
+          ></div>
+
+          <div
+            class="mb-6 flex flex-col gap-4 border-b border-[#13284b]/10 pb-5 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between"
           >
-            {{ tab.label }}
-          </button>
-        </div>
-        <div class="flex flex-wrap justify-center gap-2">
-          <button
-            @click="selectedType = 'all'"
-            :class="[
-              'px-4 py-2 rounded-full text-xs font-semibold transition duration-200',
-              selectedType === 'all'
-                ? 'bg-amber-500 text-white shadow-md'
-                : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:border-neutral-700',
-            ]"
+            <div class="flex items-center gap-3">
+              <span
+                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#13284b] text-2xl text-amber-300 shadow-lg shadow-[#13284b]/20"
+                aria-hidden="true"
+              >
+                <Icon name="mdi:compass-outline" />
+              </span>
+              <div>
+                <p
+                  class="text-xs font-bold uppercase tracking-[0.18em] text-amber-700 dark:text-amber-300"
+                >
+                  Find your next experience
+                </p>
+                <h3
+                  class="mt-1 text-lg font-bold tracking-tight text-[#101d3a] dark:text-white sm:text-xl"
+                >
+                  Explore events your way
+                </h3>
+              </div>
+            </div>
+            <span
+              class="inline-flex w-fit items-center gap-2 rounded-full border border-[#13284b]/10 bg-white/80 px-3.5 py-2 text-sm font-semibold text-[#13284b] shadow-sm dark:border-white/10 dark:bg-neutral-800/80 dark:text-neutral-100"
+              aria-live="polite"
+            >
+              <span
+                class="h-2 w-2 rounded-full bg-amber-500"
+                aria-hidden="true"
+              ></span>
+              {{ totalEvents }} {{ totalEvents === 1 ? "event" : "events" }}
+            </span>
+          </div>
+
+          <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            <label class="block xl:col-span-2">
+              <span
+                class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400"
+              >
+                <Icon name="mdi:map-marker-outline" class="text-base text-amber-600 dark:text-amber-300" />
+                City or venue
+              </span>
+              <span class="relative mt-2 block">
+                <Icon
+                  name="mdi:magnify"
+                  class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xl text-slate-400"
+                  aria-hidden="true"
+                />
+                <input
+                  v-model="city"
+                  type="search"
+                  placeholder="Try Nairobi, Mombasa..."
+                  class="h-12 w-full rounded-xl border border-slate-200 bg-white/90 pl-11 pr-4 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/15 dark:border-neutral-700 dark:bg-neutral-800/90 dark:text-white dark:hover:border-neutral-600"
+                />
+              </span>
+            </label>
+
+            <label class="block">
+              <span
+                class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400"
+              >
+                <Icon name="mdi:shape-outline" class="text-base text-amber-600 dark:text-amber-300" />
+                Category
+              </span>
+              <select
+                v-model="selectedType"
+                class="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white/90 px-3.5 text-sm font-medium text-slate-800 shadow-sm outline-none transition hover:border-slate-300 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/15 dark:border-neutral-700 dark:bg-neutral-800/90 dark:text-white dark:hover:border-neutral-600"
+              >
+                <option value="all">All categories</option>
+                <option
+                  v-for="type in eventTypes"
+                  :key="type"
+                  :value="type"
+                >
+                  {{ type === "other" ? "Other" : type }}
+                </option>
+              </select>
+            </label>
+
+            <label class="block">
+              <span
+                class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400"
+              >
+                <Icon name="mdi:ticket-outline" class="text-base text-amber-600 dark:text-amber-300" />
+                Price
+              </span>
+              <select
+                v-model="priceType"
+                class="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white/90 px-3.5 text-sm font-medium text-slate-800 shadow-sm outline-none transition hover:border-slate-300 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/15 dark:border-neutral-700 dark:bg-neutral-800/90 dark:text-white dark:hover:border-neutral-600"
+              >
+                <option value="all">Any price</option>
+                <option value="free">Free events</option>
+                <option value="paid">Paid events</option>
+              </select>
+            </label>
+
+            <label class="block">
+              <span
+                class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400"
+              >
+                <Icon name="mdi:sort-calendar-ascending" class="text-base text-amber-600 dark:text-amber-300" />
+                Sort by
+              </span>
+              <select
+                v-model="sortBy"
+                class="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white/90 px-3.5 text-sm font-medium text-slate-800 shadow-sm outline-none transition hover:border-slate-300 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/15 dark:border-neutral-700 dark:bg-neutral-800/90 dark:text-white dark:hover:border-neutral-600"
+              >
+                <option value="soonest">Soonest</option>
+                <option value="newest">Newest</option>
+              </select>
+            </label>
+          </div>
+
+          <div
+            class="mt-6 flex flex-col gap-3 border-t border-[#13284b]/10 pt-5 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between"
           >
-            All Types
-          </button>
-          <button
-            v-for="type in eventTypes.slice(1)"
-            :key="type"
-            @click="selectedType = type"
-            :class="[
-              'px-4 py-2 rounded-full text-xs font-semibold transition duration-200 capitalize',
-              selectedType === type
-                ? 'bg-amber-500 text-white shadow-md'
-                : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-200 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 dark:border-neutral-700',
-            ]"
-          >
-            {{ type }}
-          </button>
+            <div class="flex min-w-0 items-center gap-3">
+              <span
+                class="shrink-0 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-neutral-400"
+              >
+                Show
+              </span>
+              <div class="flex min-w-0 gap-2 overflow-x-auto pb-1">
+                <button
+                  v-for="tab in statusTabs"
+                  :key="tab.key"
+                  type="button"
+                  :aria-pressed="activeTab === tab.key"
+                  @click="activeTab = tab.key"
+                  :class="[
+                    'shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition duration-200',
+                    activeTab === tab.key
+                      ? 'border-[#13284b] bg-[#13284b] text-white shadow-md shadow-[#13284b]/15 dark:border-amber-300 dark:bg-amber-300 dark:text-[#101d3a]'
+                      : 'border-slate-200 bg-white/70 text-slate-600 hover:border-amber-300 hover:bg-amber-50 dark:border-neutral-700 dark:bg-neutral-800/70 dark:text-neutral-300 dark:hover:border-amber-400/50 dark:hover:bg-neutral-800',
+                  ]"
+                >
+                  {{ tab.label }}
+                </button>
+              </div>
+            </div>
+
+            <button
+              v-if="hasActiveFilters"
+              type="button"
+              class="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-xl px-3 py-2 text-sm font-semibold text-[#13284b] transition hover:bg-amber-100/70 dark:text-amber-300 dark:hover:bg-neutral-800 sm:self-auto"
+              @click="clearFilters"
+            >
+              <Icon name="mdi:filter-off-outline" aria-hidden="true" />
+              Clear filters
+            </button>
+          </div>
         </div>
       </div>
 
@@ -351,8 +471,7 @@
           </div>
           <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">No Events Found</h3>
           <p class="text-gray-500 dark:text-neutral-300 text-lg max-w-md">
-            There are no events available at the moment. Check back later for
-            new and exciting events.
+            Try changing or clearing your filters to find more events.
           </p>
 
           <!-- Error message -->
@@ -406,55 +525,65 @@ const { user } = useAuth();
 const { isFavorite, toggleFavorite } = useFavorites();
 const canFavorite = computed(() => user.value?.role === "user");
 
-  const activeTab = ref("all");
-  const selectedType = ref("all");
+const activeTab = ref("all");
+const selectedType = ref("all");
+const city = ref("");
+const priceType = ref("all");
+const sortBy = ref("soonest");
+const eventTypes = [
+  "Entertainment",
+  "Arts & Culture",
+  "Tech & Business",
+  "other",
+];
 
-  const eventTypes = computed(() => {
-    const types = new Set(events.value.map((event) => event.eventType).filter(Boolean));
-    return ["all", ...Array.from(types)];
-  });
+const ticketAvailable = (ticket) => {
+  const available = Number(ticket?.availableQuantity ?? ticket?.quantity ?? 0);
+  return Number.isFinite(available) ? available : 0;
+};
 
-  const ticketAvailable = (ticket) => {
-    const available = Number(ticket?.availableQuantity ?? ticket?.quantity ?? 0);
-    return Number.isFinite(available) ? available : 0;
-  };
+const isTicketTypeSoldOut = (ticket) => ticketAvailable(ticket) <= 0;
 
-  const isTicketTypeSoldOut = (ticket) => ticketAvailable(ticket) <= 0;
+const isEventSoldOut = (event) => {
+  if (!event || event.freeEntry) return false;
+  if (Math.floor(Number(event.TicketQuantity) || 0) <= 0) return true;
 
-  const isEventSoldOut = (event) => {
-    if (!event || event.freeEntry) return false;
-    if (Math.floor(Number(event.TicketQuantity) || 0) <= 0) return true;
+  if (Array.isArray(event.customTickets) && event.customTickets.length > 0) {
+    return event.customTickets.every((ticket) => isTicketTypeSoldOut(ticket));
+  }
 
-    if (Array.isArray(event.customTickets) && event.customTickets.length > 0) {
-      return event.customTickets.every((ticket) => isTicketTypeSoldOut(ticket));
-    }
+  return false;
+};
 
-    return false;
-  };
+const statusTabs = [
+  { key: "all", label: "All" },
+  { key: "upcoming", label: "Upcoming" },
+  { key: "live", label: "Live" },
+  { key: "ongoing", label: "Ongoing" },
+  { key: "completed", label: "Completed" },
+  { key: "cancelled", label: "Cancelled" },
+];
 
-  const statusTabs = [
-    { key: "all", label: "All" },
-    { key: "upcoming", label: "Upcoming" },
-    { key: "live", label: "Live" },
-    { key: "ongoing", label: "Ongoing" },
-    { key: "completed", label: "Completed" },
-    { key: "cancelled", label: "Cancelled" },
-  ];
+const hasActiveFilters = computed(
+  () =>
+    activeTab.value !== "all" ||
+    selectedType.value !== "all" ||
+    city.value.trim() !== "" ||
+    priceType.value !== "all" ||
+    sortBy.value !== "soonest",
+);
 
-  // Filter out pending events and apply tab/type filters
-  const filteredEvents = computed(() => {
-    let filtered = events.value.filter((event) => event.status !== "pending");
+const filteredEvents = computed(() =>
+  events.value.filter((event) => event.status !== "pending"),
+);
 
-    if (activeTab.value !== "all") {
-      filtered = filtered.filter((event) => (event.status || "upcoming") === activeTab.value);
-    }
-
-    if (selectedType.value !== "all") {
-      filtered = filtered.filter((event) => event.eventType === selectedType.value);
-    }
-
-    return filtered;
-  });
+const clearFilters = () => {
+  activeTab.value = "all";
+  selectedType.value = "all";
+  city.value = "";
+  priceType.value = "all";
+  sortBy.value = "soonest";
+};
 
 // Extracted into a named function so the retry button can call it
 const fetchEvents = async (append = false) => {
@@ -468,7 +597,15 @@ const fetchEvents = async (append = false) => {
   errorMessage.value = "";
   try {
     const res = await $fetch("/api/events/fetch", {
-      query: { limit, skip: skip.value },
+      query: {
+        limit,
+        skip: skip.value,
+        status: activeTab.value,
+        category: selectedType.value,
+        city: city.value.trim(),
+        priceType: priceType.value,
+        sort: sortBy.value,
+      },
     });
     if (Array.isArray(res)) {
       if (append) {
@@ -513,6 +650,17 @@ const loadMore = async () => {
   skip.value = events.value.length;
   await fetchEvents(true);
 };
+
+let filterTimeout;
+watch(
+  [activeTab, selectedType, city, priceType, sortBy],
+  () => {
+    clearTimeout(filterTimeout);
+    filterTimeout = setTimeout(() => fetchEvents(false), 300);
+  },
+);
+
+onBeforeUnmount(() => clearTimeout(filterTimeout));
 
 onMounted(() => fetchEvents(false));
 </script>
