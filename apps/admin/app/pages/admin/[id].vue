@@ -67,7 +67,7 @@
         v-if="openMenu"
         class="fixed inset-y-0 start-0 z-50 w-64 bg-white dark:bg-neutral-900 shadow-xl lg:hidden"
       >
-        <Dashboard-sidebar v-model="itemSelected" />
+        <Dashboard-sidebar v-model="itemSelected" @close="closeMenu" />
       </aside>
     </Transition>
 
@@ -98,5 +98,9 @@ const { isDark, toggleTheme } = useTheme();
 
 const toggleMenu = () => {
   openMenu.value = !openMenu.value;
+};
+
+const closeMenu = () => {
+  openMenu.value = false;
 };
 </script>

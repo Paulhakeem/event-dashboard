@@ -43,7 +43,6 @@
             <ul
               v-for="menu in sidebarMenu"
               :key="menu.name"
-              @click="handleMenuClick(menu)"
               class="space-y-1"
             >
               <li>

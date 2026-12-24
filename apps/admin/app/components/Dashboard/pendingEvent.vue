@@ -1,7 +1,11 @@
 <template>
   <!-- Pending Events Section -->
   <div class="mb-8">
-    <h2 class="text-2xl font-bold text-gray-900 mb-4">⏳ Pending Events</h2>
+    <h2
+      class="text-2xl font-bold text-gray-900 dark:text-neutral-100 mb-4"
+    >
+      ⏳ Pending Events
+    </h2>
 
     <div
       v-if="pendingEvents.length > 0"
@@ -10,10 +14,12 @@
       <div
         v-for="event in pendingEvents"
         :key="event._id"
-        class="bg-white rounded-lg shadow-md hover:shadow-lg transition p-5 border-l-4 border-[#9d4e8a]"
+        class="bg-white dark:bg-neutral-900 rounded-lg shadow-md hover:shadow-lg transition p-5 border-l-4 border-[#9d4e8a]"
       >
         <div class="flex items-start justify-between mb-3">
-          <h3 class="text-lg font-bold text-gray-900 flex-1">
+          <h3
+            class="text-lg font-bold text-gray-900 dark:text-neutral-100 flex-1"
+          >
             {{ event.title }}
           </h3>
           <span
@@ -23,16 +29,20 @@
           </span>
         </div>
 
-        <p class="text-sm text-gray-600 mb-3">
+        <p class="text-sm text-gray-600 dark:text-neutral-400 mb-3">
           {{ event.description?.substring(0, 80) || "No description" }}...
         </p>
 
-        <div class="flex items-center gap-2 text-xs text-gray-500 mb-2">
+        <div
+          class="flex items-center gap-2 text-xs text-gray-500 dark:text-neutral-400 mb-2"
+        >
           <Icon name="mdi:calendar" />
           {{ event.date ? new Date(event.date).toLocaleDateString() : "N/A" }}
         </div>
 
-        <div class="flex items-center gap-2 text-xs text-gray-500 mb-4">
+        <div
+          class="flex items-center gap-2 text-xs text-gray-500 dark:text-neutral-400 mb-4"
+        >
           <Icon name="mdi:map-marker" />
           {{ event.location || "Unknown location" }}
         </div>
@@ -60,14 +70,16 @@
     <!-- Empty state -->
     <div
       v-else
-      class="bg-linear-to-r from-blue-50 to-indigo-50 rounded-lg p-8 text-center border-2 border-dashed border-blue-200"
+      class="bg-linear-to-r from-blue-50 to-indigo-50 dark:from-neutral-900 dark:to-neutral-800 rounded-lg p-8 text-center border-2 border-dashed border-blue-200 dark:border-neutral-700"
     >
       <Icon
         name="mdi:inbox-empty"
         class="text-5xl text-blue-300 mb-3 mx-auto"
       />
-      <p class="text-gray-600 font-semibold">No pending events yet</p>
-      <p class="text-sm text-gray-500">
+      <p class="text-gray-600 dark:text-neutral-300 font-semibold">
+        No pending events yet
+      </p>
+      <p class="text-sm text-gray-500 dark:text-neutral-400">
         All events have been reviewed or are already live.
       </p>
     </div>
