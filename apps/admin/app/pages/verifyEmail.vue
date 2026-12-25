@@ -87,6 +87,7 @@
 
 <script setup>
 const route = useRoute();
+const config = useRuntimeConfig();
 const { user } = useAuth();
 
 if (user.value && user.value.role !== "admin") {
@@ -122,6 +123,9 @@ const verify = async () => {
       method: "POST",
       body: { email: email.value, code: code.value },
     });
+    window.alert(
+      `Organiser email verified successfully.\n\nOrganiser login URL:\n${config.public.organiserAppUrl}`,
+    );
     await navigateTo(dashboardPath());
   } catch (err) {
     error.value =

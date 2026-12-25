@@ -84,6 +84,7 @@ export default defineNuxtConfig({
     smtpHost: process.env.SMTP_HOST,
     smtpPort: process.env.SMTP_PORT,
     appUrl: process.env.APP_URL || "https://happitwineventslimited.co.ke",
+    organiserAppUrl: process.env.ORGANISER_APP_URL,
     paystackSecretKey: process.env.PAYSTACK_SECRET_KEY,
     deepseekApiKey: process.env.DEEPSEEK_API,
     mailgunApiKey: process.env.MAILGUN_API_KEY,
@@ -91,6 +92,9 @@ export default defineNuxtConfig({
 
     public: {
       appUrl: process.env.APP_URL || "https://happitwineventslimited.co.ke",
+      organiserAppUrl:
+        process.env.ORGANISER_APP_URL ||
+        "https://organiser.happitwineventslimited.co.ke/login",
       cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME,
       pendingEventApi: "/api/events/fetch",
       approvedEvent: "/api/events",

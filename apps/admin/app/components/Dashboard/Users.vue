@@ -458,7 +458,7 @@
             class="mt-2 w-full rounded-lg border border-gray-200 p-2 text-gray-900 focus:ring-2 focus:ring-[#9c4e8b]/20 focus:border-[#9c4e8b] outline-none"
           >
             <option
-              v-for="role in roles.slice(1)"
+              v-for="role in editableRoles"
               :key="role.value"
               :value="role.value"
             >
@@ -613,6 +613,9 @@ const roles = [
   },
   { value: "admin", label: "Admins", active: "bg-green-500 text-white" },
 ];
+const editableRoles = roles.filter(
+  (role) => role.value !== "all" && role.value !== "admin",
+);
 
 const setRole = (r) => {
   selectedRole.value = r;
