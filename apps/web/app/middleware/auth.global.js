@@ -11,6 +11,10 @@ const isTokenExpired = (rawToken) => {
 };
 
 export default defineNuxtRouteMiddleware((to) => {
+  if (to.matched.length === 0) {
+    return;
+  }
+
   const { user, token, logout } = useAuth();
   const config = useRuntimeConfig();
 
