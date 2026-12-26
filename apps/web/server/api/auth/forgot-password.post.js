@@ -43,8 +43,16 @@ export default defineEventHandler(async (event) => {
 
   await user.save();
 
-  // Send email here (nodemailer) — don't crash if mail fails
-  await sendResetEmail(email, resetCode);
+  // Send email here (nodemailer)
+  const normalizedEmail = email.trim().toLowerCase();
+  const mail = await sendResetEmail(normalizedEmail, resetCode);
+  if (!mail?.ok) {
+    throw createError({
+      statusCode: 500,
+      statusMessage:
+        mail?.message || "Could not send reset email. Please try again later.",
+    });
+  }
 
   await logSecurity(event, "password_reset_requested", {
     email: user.email,
