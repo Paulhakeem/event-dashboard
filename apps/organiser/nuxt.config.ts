@@ -98,6 +98,10 @@ export default defineNuxtConfig({
 
     mongoUrl: process.env.CONNECTION_STR,
     secretStr: process.env.SECRET_STR,
+    emailUsername: process.env.EMAIL_USERNAME,
+    emailPass: process.env.EMAIL_PASSWORD,
+    smtpHost: process.env.SMTP_HOST,
+    smtpPort: process.env.SMTP_PORT,
 
     appUrl: process.env.APP_URL || "http://localhost:3007",
 
