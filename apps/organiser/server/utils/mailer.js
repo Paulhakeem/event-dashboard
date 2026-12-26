@@ -14,7 +14,7 @@ export const sendResetEmail = async (to, code) => {
     const transporter = nodemailer.createTransport({
       host: config.smtpHost,
       port: Number(config.smtpPort),
-      secure: false,
+      secure: Number(config.smtpPort) === 465,
       auth: {
         user: config.emailUsername,
         pass: config.emailPass,
@@ -37,6 +37,6 @@ export const sendResetEmail = async (to, code) => {
     return { ok: true };
   } catch (err) {
     console.error("Error sending reset email:", err);
-    return { ok: false, message: err?.message || String(err) };
+    return { ok: false, message: "Could not send reset email" };
   }
 };

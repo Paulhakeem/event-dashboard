@@ -59,20 +59,15 @@ export default defineNuxtConfig({
           "form-action 'self'",
           "frame-ancestors 'self'",
           "object-src 'none'",
-          // script-src: covers eval/inline and all needed Google script origins
-          "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://apis.google.com https://www.google.com https://www.gstatic.com https://www.googletagmanager.com",
+          // script-src: covers eval/inline and all needed script origins
+          "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://apis.google.com https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://static.cloudflareinsights.com",
           // script-src-elem: explicitly covers <script src="..."> tags
-          "script-src-elem 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com https://www.google.com https://www.gstatic.com https://www.googletagmanager.com",
-          // style-src: added https://accounts.google.com for GSI stylesheet
+          "script-src-elem 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://static.cloudflareinsights.com",
           "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com",
-          // style-src-elem: explicitly covers <link rel="stylesheet"> tags
-          // without this, browser blocks the GSI stylesheet even if style-src allows it
           "style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com",
           "font-src 'self' https://fonts.gstatic.com data:",
           "img-src 'self' data: https: blob:",
-          // connect-src: added Google OAuth and Accounts endpoints
           "connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https:",
-          // frame-src: added accounts.google.com for One Tap iframe
           "frame-src 'self' https://accounts.google.com https://www.google.com https://www.gstatic.com",
           "upgrade-insecure-requests",
         ].join("; "),
@@ -131,8 +126,7 @@ export default defineNuxtConfig({
       process.env.NUXT_PUBLIC_GOOGLE_CLIENT_ID,
 
     public: {
-      siteUrl:
-        process.env.APP_URL || "https://happitwineventslimited.co.ke",
+      siteUrl: process.env.APP_URL || "https://happitwineventslimited.co.ke",
       cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME,
       createEventApi: process.env.CREATE_EVENT_API,
       eventApi: process.env.EVENT_API,
@@ -145,8 +139,7 @@ export default defineNuxtConfig({
       signupApi: process.env.SIGNUP_API,
       notificationsApi: process.env.NOTIFICATIONS_API,
       deleteNotification: process.env.DELETE_NOTIFICATION_API,
-      organiserAppUrl:
-        process.env.ORGANISER_APP_URL || "http://localhost:3007",
+      organiserAppUrl: process.env.ORGANISER_APP_URL || "http://localhost:3007",
       pendingEventApi: process.env.PENDING_EVENT_API,
       totalEventsApi: process.env.TOTAL_EVENTS_API,
       usersApi: process.env.USERS_API,

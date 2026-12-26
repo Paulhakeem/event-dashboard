@@ -29,6 +29,7 @@ export default defineEventHandler(async (event) => {
 
   const user = await User.findOne({
     email: email.trim().toLowerCase(),
+    role: "user",
     resetCode: code,
     resetCodeExpires: { $gt: Date.now() },
   });

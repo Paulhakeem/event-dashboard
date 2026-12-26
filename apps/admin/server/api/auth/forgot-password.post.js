@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { User } from "../../models/User.js";
 import connectDB from "../../utils/mongoose.js";
 import { sendResetEmail } from "~~/server/utils/mailer.js";
@@ -15,7 +16,11 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const user = await User.findOne({ email: email.trim().toLowerCase() });
+  const normalizedEmail = email.trim().toLowerCase();
+  const user = await User.findOne({
+    email: normalizedEmail,
+    role: "admin",
+  });
   if (!user) {
     // Generic response to avoid account enumeration
     return {
@@ -24,15 +29,29 @@ export default defineEventHandler(async (event) => {
   }
 
   // Generate 6-digit code
-  const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
+  const resetCode = randomInt(100000, 1000000).toString();
+  const resetCodeExpires = new Date(Date.now() + 10 * 60 * 1000);
 
   user.resetCode = resetCode;
-  user.resetCodeExpires = Date.now() + 10 * 60 * 1000; // 10 minutes
+  user.resetCodeExpires = resetCodeExpires;
 
   await user.save();
 
-  // Send email here (nodemailer) — don't crash if mail fails
-  await sendResetEmail(email, resetCode);
+  const mail = await sendResetEmail(normalizedEmail, resetCode);
+  if (!mail?.ok) {
+    await User.updateOne(
+      {
+        _id: user._id,
+        resetCode,
+        resetCodeExpires,
+      },
+      { $unset: { resetCode: 1, resetCodeExpires: 1 } },
+    );
+    throw createError({
+      statusCode: 500,
+      statusMessage: "Could not send reset email. Please try again later.",
+    });
+  }
 
   await logSecurity(event, "password_reset_requested", {
     email: user.email,
